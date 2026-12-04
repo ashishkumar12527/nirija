@@ -2,9 +2,9 @@ import { useState } from 'react'
 import './App.css'
 
 const plans = [
-  { name: 'Home Starter', speed: '100 Mbps', price: '599', idealFor: 'Everyday browsing, video calls, and HD streaming.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', '24/7 support'] },
-  { name: 'Home Plus', speed: '200 Mbps', price: '799', idealFor: 'Work from home, online classes, and multi-device streaming.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'], popular: true },
-  { name: 'Home Max', speed: '500 Mbps', price: '1199', idealFor: '4K streaming, large downloads, and multiple connected devices.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'] },
+  { name: 'Home Starter', speed: '100 Mbps', price: '599', idealFor: 'Everyday browsing, video calls, and HD streaming.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', '24/7 support'] },
+  { name: 'Home Plus', speed: '200 Mbps', price: '799', idealFor: 'Work from home, online classes, and multi-device streaming.', voipInfo: 'VoIP service included.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'], popular: true },
+  { name: 'Home Max', speed: '500 Mbps', price: '1199', idealFor: '4K streaming, large downloads, and multiple connected devices.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'] },
 ]
 
 const services = [
@@ -203,11 +203,12 @@ function App() {
                   <p className="plan-description"><strong>Best for</strong>{plan.idealFor}</p>
                   <div className="price"><span>₹</span>{plan.price}<small>/month</small></div>
                   <ul>{plan.features.map(feature => <li key={feature}><Icon name="check" />{feature}</li>)}</ul>
+                  <p className="plan-voip"><strong>VoIP:</strong> {plan.voipInfo}</p>
                   <button onClick={() => scrollTo('coverage')}>Check availability <Icon name="arrow" /></button>
                 </article>
               ))}
             </div>
-            <p className="plan-note">*Terms and conditions apply.</p>
+            <p className="plan-note">*Terms and conditions apply. VoIP is included with the 200 Mbps plan or a 1-year subscription; otherwise, it is available for an extra charge.</p>
           </div>
         </section>
 

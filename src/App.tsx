@@ -17,15 +17,16 @@ const services = [
 const connectionTypes = ['Home Connection', 'Corporate Connection', 'Leased Line', 'VPN']
 
 const coverageAreas = [
-  'Sadar',
-  'Ramakrishna Ashram',
-  'Aram Bagh',
-  'Paharganj',
-  'Gurudwara Bangla Sahib',
-  'East of Kailash',
-  'Amar Colony Phases 1 & 2',
-  'Malviya Nagar',
-  'Ram Manohar Lohia Hospital',
+  { name: 'Sadar Bazaar', pinCode: '110006' },
+  { name: 'Ramakrishna Ashram Marg', pinCode: '110001' },
+  { name: 'Aram Bagh', pinCode: '110055' },
+  { name: 'Paharganj', pinCode: '110055' },
+  { name: 'Gurudwara Bangla Sahib', pinCode: '110001' },
+  { name: 'East of Kailash', pinCode: '110065' },
+  { name: 'Amar Colony - Phase 1', pinCode: '110024' },
+  { name: 'Amar Colony - Phase 2', pinCode: '110024' },
+  { name: 'Malviya Nagar', pinCode: '110017' },
+  { name: 'Ram Manohar Lohia Hospital (RML)', pinCode: '110001' },
 ]
 
 const Icon = ({ name }: { name: 'wifi' | 'phone' | 'check' | 'bolt' | 'shield' | 'headset' | 'pin' | 'menu' | 'arrow' }) => {
@@ -45,6 +46,9 @@ const Icon = ({ name }: { name: 'wifi' | 'phone' | 'check' | 'bolt' | 'shield' |
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [pinCodeQuery, setPinCodeQuery] = useState('')
+  const [searchedPinCode, setSearchedPinCode] = useState('')
+  const [pinCodeError, setPinCodeError] = useState('')
 
   const scrollTo = (id: string) => {
     setMenuOpen(false)
@@ -70,6 +74,31 @@ function App() {
     const body = encodeURIComponent(details)
     window.location.href = `mailto:noc@nirija.com?subject=${subject}&body=${body}`
   }
+
+  const showPinCodeCoverage = (pinCode: string) => {
+    setPinCodeQuery(pinCode)
+    setSearchedPinCode(pinCode)
+    setPinCodeError('')
+  }
+
+  const searchPinCode = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const pinCode = pinCodeQuery.trim()
+    if (!/^\d{6}$/.test(pinCode)) {
+      setPinCodeError('Enter a valid 6-digit PIN code.')
+      return
+    }
+    if (!coverageAreas.some(area => area.pinCode === pinCode)) {
+      setPinCodeError('We do not currently list coverage for this PIN code.')
+      return
+    }
+    showPinCodeCoverage(pinCode)
+  }
+
+  const mapQuery = searchedPinCode
+    ? `${searchedPinCode}, New Delhi, India`
+    : 'New Delhi, India'
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=${searchedPinCode ? 15 : 11}&output=embed`
 
   return (
     <div className="site">
@@ -222,7 +251,7 @@ function App() {
                   Area
                   <input name="area" list="available-areas" placeholder="Area or locality" required />
                   <datalist id="available-areas">
-                    {coverageAreas.map(area => <option key={area} value={area} />)}
+                    {coverageAreas.map(area => <option key={area.name} value={area.name}>{area.pinCode}</option>)}
                   </datalist>
                 </label>
                 <label>
@@ -236,17 +265,61 @@ function App() {
                 <button className="primary" type="submit">Prepare request <Icon name="arrow" /></button>
               </form>
               <p className="connection-note">Your email app will open with the request details. Review and press Send to submit it to NOC.</p>
+              <form className="pin-search-form" onSubmit={searchPinCode}>
+                <label htmlFor="coverage-pin">Find coverage by PIN code</label>
+                <div>
+                  <input
+                    id="coverage-pin"
+                    name="pinCode"
+                    type="search"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    placeholder="Enter 6-digit PIN code"
+                    value={pinCodeQuery}
+                    onChange={event => {
+                      setPinCodeQuery(event.target.value)
+                      setPinCodeError('')
+                    }}
+                    required
+                  />
+                  <button type="submit">Search map</button>
+                </div>
+                {pinCodeError && <span className="pin-search-error" role="alert">{pinCodeError}</span>}
+              </form>
+              {searchedPinCode && (
+                <div className="pin-search-results" aria-live="polite">
+                  <strong>Available areas for {searchedPinCode}</strong>
+                  <ul>
+                    {coverageAreas.filter(area => area.pinCode === searchedPinCode).map(area => (
+                      <li key={area.name}>{area.name}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <p className="areas-title">Currently available</p>
               <div className="areas" aria-label="Currently available service areas">
-                {coverageAreas.map(area => <span key={area}>{area}</span>)}
+                {coverageAreas.map((area, index) => (
+                  <button
+                    key={area.name}
+                    type="button"
+                    className={searchedPinCode === area.pinCode ? 'selected' : ''}
+                    style={{ animationDelay: `${index * 45}ms` }}
+                    onClick={() => showPinCodeCoverage(area.pinCode)}
+                  >
+                    <span>{area.name}</span><strong>{area.pinCode}</strong>
+                  </button>
+                ))}
               </div>
             </div>
-            <div className="map-card" aria-label="Service map">
-              <div className="map-lines"></div>
-              <div className="map-pin"><Icon name="pin" /><span>Nirija<br />Solutions</span></div>
-              <div className="map-label label-one">Sadar</div>
-              <div className="map-label label-two">Amar Colony Phases 1 &amp; 2</div>
-              <div className="map-label label-three">Malviya Nagar</div>
+            <div className={searchedPinCode ? 'map-card zoomed' : 'map-card'}>
+              <iframe
+                key={searchedPinCode || 'new-delhi'}
+                src={mapSrc}
+                title={searchedPinCode ? `Map for PIN code ${searchedPinCode}` : 'New Delhi service coverage map'}
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
             </div>
           </div>
         </section>

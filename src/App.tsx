@@ -2,9 +2,16 @@ import { useState } from 'react'
 import './App.css'
 
 const plans = [
-  { name: 'Home Starter', speed: '100 Mbps', price: '599', features: ['Unlimited data', 'Wi-Fi router', 'Free installation', '24/7 support'] },
-  { name: 'Home Plus', speed: '200 Mbps', price: '799', features: ['Unlimited data', 'Dual-band router', 'Free installation', 'Priority support'], popular: true },
-  { name: 'Home Max', speed: '500 Mbps', price: '1199', features: ['Unlimited data', 'Premium Wi-Fi router', 'Free installation', 'Priority support'] },
+  { name: 'Home Starter', speed: '100 Mbps', price: '599', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', '24/7 support'] },
+  { name: 'Home Plus', speed: '200 Mbps', price: '799', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'], popular: true },
+  { name: 'Home Max', speed: '500 Mbps', price: '1199', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'] },
+]
+
+const services = [
+  'Leased Line Available',
+  'Home Connection',
+  'Corporate Connection',
+  'VPN',
 ]
 
 const coverageAreas = [
@@ -58,6 +65,7 @@ function App() {
         <button className="menu-button" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}><Icon name="menu" /></button>
         <nav className={menuOpen ? 'nav open' : 'nav'}>
           <button onClick={() => scrollTo('home')}>Home</button>
+          <button onClick={() => scrollTo('services')}>Services</button>
           <button onClick={() => scrollTo('plans')}>Plans</button>
           <button onClick={() => scrollTo('speed-test')}>Speed Test</button>
           <button onClick={() => scrollTo('coverage')}>Coverage</button>
@@ -115,6 +123,23 @@ function App() {
           </div>
         </section>
 
+        <section className="services section" id="services">
+          <div className="container">
+            <div className="section-heading">
+              <div><span className="kicker">Our services</span><h2>Connectivity for every need</h2></div>
+              <p>Internet and network services for homes and businesses.</p>
+            </div>
+            <div className="services-grid">
+              {services.map((service, index) => (
+                <article className="service-card" key={service}>
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <h3>{service}</h3>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="plans section" id="plans">
           <div className="container">
             <div className="section-heading">
@@ -135,6 +160,7 @@ function App() {
                 </article>
               ))}
             </div>
+            <p className="plan-note">*Terms and conditions apply.</p>
           </div>
         </section>
 

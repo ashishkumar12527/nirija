@@ -73,6 +73,11 @@
 .section-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 42px; }
 .section-heading h2, .coverage h2, .about h2, .support h2 { color: var(--navy); font-size: 44px; line-height: 1.12; letter-spacing: -2px; margin: 12px 0 0; }
 .section-heading p { color: var(--text); }
+.services { padding-top: 82px; padding-bottom: 82px; }
+.services-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.service-card { min-height: 135px; padding: 22px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+.service-card > span { color: var(--blue); font-size: 11px; font-weight: 850; letter-spacing: 1px; }
+.service-card h3 { margin: 22px 0 0; color: var(--navy); font-size: 17px; }
 .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .plan-card { border: 1px solid var(--line); border-radius: 12px; padding: 28px; position: relative; background: white; transition: transform .2s, box-shadow .2s; }
 .plan-card:hover { transform: translateY(-6px); box-shadow: 0 18px 45px rgba(26,71,107,.1); }
@@ -89,6 +94,7 @@
 .plan-card > button { width: 100%; height: 48px; border: 1px solid #cbdbea; border-radius: 6px; background: white; color: var(--navy); font-weight: 750; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .plan-card.popular > button { background: var(--blue); color: white; border-color: var(--blue); }
 .plan-card > button svg { width: 16px; }
+.plan-note { margin: 18px 0 0; color: #78889a; font-size: 12px; }
 
 .speed-test { background: #f7fbfe; }
 .speed-test-frame { width: 100%; height: clamp(360px, 50vw, 660px); overflow: hidden; position: relative; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 16px 42px rgba(26,71,107,.08); }
@@ -190,6 +196,7 @@ footer { background: #081827; color: #b6c4d1; padding-top: 68px; }
   .section-heading { display: block; }
   .section-heading h2, .coverage h2, .about h2, .support h2 { font-size: 36px; }
   .section-heading p { margin-top: 15px; }
+  .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .plan-grid { grid-template-columns: 1fr; gap: 22px; }
   .coverage-grid { grid-template-columns: 1fr; }
   .coverage-copy { padding-right: 0; }

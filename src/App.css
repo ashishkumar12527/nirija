@@ -97,8 +97,9 @@
 .plan-note { margin: 18px 0 0; color: #78889a; font-size: 12px; }
 
 .speed-test { background: #f7fbfe; }
-.speed-test-frame { width: min(100%, 760px); height: 400px; margin-inline: auto; overflow: hidden; position: relative; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 16px 42px rgba(26,71,107,.08); }
+.speed-test-frame { width: min(100%, 760px); height: 400px; margin-inline: auto; overflow: hidden; position: relative; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 16px 42px rgba(26,71,107,.08); animation: speed-test-reveal .7s cubic-bezier(.2,.75,.3,1) both; }
 .speed-test-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@keyframes speed-test-reveal { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 .coverage { background: #f2f8fc; }
 .coverage-grid { display: grid; grid-template-columns: 44% 56%; align-items: center; }
@@ -228,5 +229,5 @@ footer { background: #081827; color: #b6c4d1; padding-top: 68px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .areas button, .pin-search-results, .map-card.zoomed iframe { animation: none; }
+  .areas button, .pin-search-results, .map-card.zoomed iframe, .speed-test-frame { animation: none; }
 }

@@ -29,6 +29,8 @@ const coverageAreas = [
   { name: 'Ram Manohar Lohia Hospital (RML)', pinCode: '110001' },
 ]
 
+const coveragePinCodes = Array.from(new Set(coverageAreas.map(area => area.pinCode)))
+
 const Icon = ({ name }: { name: 'wifi' | 'phone' | 'check' | 'bolt' | 'shield' | 'headset' | 'pin' | 'menu' | 'arrow' }) => {
   const paths = {
     wifi: <><path d="M5 12.55a11 11 0 0 1 14.08 0" /><path d="M8.53 16.11a6 6 0 0 1 6.95 0" /><path d="M12 20h.01" /></>,
@@ -289,25 +291,20 @@ function App() {
               </form>
               {searchedPinCode && (
                 <div className="pin-search-results" aria-live="polite">
-                  <strong>Available areas for {searchedPinCode}</strong>
-                  <ul>
-                    {coverageAreas.filter(area => area.pinCode === searchedPinCode).map(area => (
-                      <li key={area.name}>{area.name}</li>
-                    ))}
-                  </ul>
+                  <strong>Coverage is available for PIN code {searchedPinCode}</strong>
                 </div>
               )}
               <p className="areas-title">Currently available</p>
-              <div className="areas" aria-label="Currently available service areas">
-                {coverageAreas.map((area, index) => (
+              <div className="areas" aria-label="Currently available service PIN codes">
+                {coveragePinCodes.map((pinCode, index) => (
                   <button
-                    key={area.name}
+                    key={pinCode}
                     type="button"
-                    className={searchedPinCode === area.pinCode ? 'selected' : ''}
+                    className={searchedPinCode === pinCode ? 'selected' : ''}
                     style={{ animationDelay: `${index * 45}ms` }}
-                    onClick={() => showPinCodeCoverage(area.pinCode)}
+                    onClick={() => showPinCodeCoverage(pinCode)}
                   >
-                    <span>{area.name}</span><strong>{area.pinCode}</strong>
+                    <strong>{pinCode}</strong>
                   </button>
                 ))}
               </div>

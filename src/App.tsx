@@ -7,6 +7,18 @@ const plans = [
   { name: 'Home Max', speed: '500 Mbps', price: '1199', features: ['Unlimited data', 'Premium Wi-Fi router', 'Free installation', 'Priority support'] },
 ]
 
+const coverageAreas = [
+  'Sadar',
+  'Ramakrishna Ashram',
+  'Aram Bagh',
+  'Paharganj',
+  'Gurudwara Bangla Sahib',
+  'East of Kailash',
+  'Amar Colony Phases 1 & 2',
+  'Malviya Nagar',
+  'Ram Manohar Lohia Hospital',
+]
+
 const Icon = ({ name }: { name: 'wifi' | 'phone' | 'check' | 'bolt' | 'shield' | 'headset' | 'pin' | 'menu' | 'arrow' }) => {
   const paths = {
     wifi: <><path d="M5 12.55a11 11 0 0 1 14.08 0" /><path d="M8.53 16.11a6 6 0 0 1 6.95 0" /><path d="M12 20h.01" /></>,
@@ -140,7 +152,6 @@ function App() {
                 referrerPolicy="strict-origin-when-cross-origin"
               />
             </div>
-            <p className="speed-test-credit">Speed test provided by <a href="https://openspeedtest.com" target="_blank" rel="noopener noreferrer">OpenSpeedTest.com</a></p>
           </div>
         </section>
 
@@ -156,14 +167,17 @@ function App() {
                 <button type="submit">Check now</button>
               </form>
               {sent && <p className="form-success">Thank you! Our team will contact you with availability details.</p>}
-              <div className="areas"><span>South Delhi</span><span>Lajpat Nagar</span><span>Amar Colony</span></div>
+              <p className="areas-title">Currently available</p>
+              <div className="areas" aria-label="Currently available service areas">
+                {coverageAreas.map(area => <span key={area}>{area}</span>)}
+              </div>
             </div>
             <div className="map-card" aria-label="Service map">
               <div className="map-lines"></div>
               <div className="map-pin"><Icon name="pin" /><span>Nirija<br />Solutions</span></div>
-              <div className="map-label label-one">Lajpat Nagar</div>
-              <div className="map-label label-two">Amar Colony</div>
-              <div className="map-label label-three">South Delhi</div>
+              <div className="map-label label-one">Sadar</div>
+              <div className="map-label label-two">Amar Colony Phases 1 &amp; 2</div>
+              <div className="map-label label-three">Malviya Nagar</div>
             </div>
           </div>
         </section>

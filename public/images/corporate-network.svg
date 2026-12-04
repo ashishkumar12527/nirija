@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" fill="none">
+  <defs>
+    <linearGradient id="background" x1="38" y1="18" x2="604" y2="282" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EAF7FF"/>
+      <stop offset="1" stop-color="#D8E8F8"/>
+    </linearGradient>
+    <linearGradient id="building" x1="253" y1="64" x2="420" y2="255" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#B9D7EF"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="300" rx="20" fill="url(#background)"/>
+  <path d="M94 247h452" stroke="#8FB3CE" stroke-linecap="round" stroke-width="4"/>
+  <rect x="244" y="58" width="171" height="189" rx="12" fill="url(#building)" stroke="#8BB3D2" stroke-width="4"/>
+  <path d="M281 96h24v24h-24zm72 0h24v24h-24zm-72 47h24v24h-24zm72 0h24v24h-24z" fill="#42A8E8"/>
+  <path d="M315 247v-39h29v39" fill="#197DB9"/>
+  <circle cx="133" cy="119" r="28" fill="#FFFFFF" stroke="#1688D2" stroke-width="5"/>
+  <circle cx="507" cy="119" r="28" fill="#FFFFFF" stroke="#1688D2" stroke-width="5"/>
+  <circle cx="134" cy="213" r="21" fill="#FFFFFF" stroke="#33B98A" stroke-width="5"/>
+  <circle cx="506" cy="213" r="21" fill="#FFFFFF" stroke="#33B98A" stroke-width="5"/>
+  <path d="M161 119h82m172 0h64M155 202l89-49m172 0 78 49" stroke="#238CC6" stroke-dasharray="7 9" stroke-linecap="round" stroke-width="4"/>
+  <path d="M123 119h20m-10-10v20m363-10h20m-10-10v20" stroke="#1688D2" stroke-linecap="round" stroke-width="4"/>
+</svg>

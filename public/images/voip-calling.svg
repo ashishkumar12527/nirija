@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" fill="none">
+  <defs>
+    <linearGradient id="background" x1="34" y1="18" x2="604" y2="282" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0F9FF"/>
+      <stop offset="1" stop-color="#DFEDFF"/>
+    </linearGradient>
+    <linearGradient id="phone" x1="266" y1="80" x2="374" y2="226" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#258FD0"/>
+      <stop offset="1" stop-color="#385FC1"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="300" rx="20" fill="url(#background)"/>
+  <circle cx="320" cy="150" r="118" fill="#FFFFFF" fill-opacity=".72"/>
+  <path d="M253 80c-12 5-24 18-22 34 5 46 58 110 106 120 17 4 33-9 37-21l8-21-46-27-17 19c-20-10-37-28-48-47l18-18-27-45-9 6Z" fill="url(#phone)"/>
+  <path d="M393 109c19 19 19 50 0 69m18-87c29 29 29 76 0 105m19-123c40 40 40 101 0 141" stroke="#38A5DB" stroke-linecap="round" stroke-width="8"/>
+  <circle cx="190" cy="150" r="10" fill="#31B98B"/>
+  <path d="M158 150h32" stroke="#31B98B" stroke-linecap="round" stroke-width="5"/>
+</svg>

@@ -2,29 +2,29 @@ import { useEffect, useState } from 'react'
 import './App.css'
 
 const plans = [
-  { name: 'Home 50 Mbps', category: 'Home', speed: '50 Mbps', price: null, idealFor: 'Light browsing, email, and a few connected devices.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Local support'] },
-  { name: 'Home 75 Mbps', category: 'Home', speed: '75 Mbps', price: null, idealFor: 'Everyday browsing, video calls, and HD streaming.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Local support'] },
   { name: 'Home 100 Mbps', category: 'Home', speed: '100 Mbps', price: '599', idealFor: 'Everyday browsing, video calls, and HD streaming.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', '24/7 support'] },
   { name: 'Home 150 Mbps', category: 'Home', speed: '150 Mbps', price: null, idealFor: 'Work from home, online classes, and smooth streaming.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Local support'] },
   { name: 'Home 200 Mbps', category: 'Home', speed: '200 Mbps', price: '799', idealFor: 'Work from home, online classes, and multi-device streaming.', voipInfo: 'VoIP service included.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'], popular: true },
   { name: 'Home 300 Mbps', category: 'Home', speed: '300 Mbps', price: null, idealFor: '4K streaming, large downloads, and multiple connected devices.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'] },
+  { name: 'Home 500 Mbps', category: 'Home', speed: '500 Mbps', price: null, idealFor: 'High-bandwidth streaming, gaming, and many connected devices.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'] },
+  { name: 'Home 1 Gbps', category: 'Home', speed: '1 Gbps', price: null, idealFor: 'Ultra-fast downloads, 4K streaming, and busy smart homes.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'] },
   { name: 'Corporate 200 Mbps', category: 'Corporate', speed: '200 Mbps', price: null, idealFor: 'Business connectivity for teams that need dependable internet.', voipInfo: 'Optional; service and pricing confirmed with your quote.', features: ['Business connectivity option', 'Bandwidth tailored to requirements', 'Quote-based pricing', 'Availability confirmed by our team'] },
   { name: 'Corporate 300 Mbps', category: 'Corporate', speed: '300 Mbps', price: null, idealFor: 'Business connectivity for growing teams and busy workplaces.', voipInfo: 'Optional; service and pricing confirmed with your quote.', features: ['Business connectivity option', 'Bandwidth tailored to requirements', 'Quote-based pricing', 'Availability confirmed by our team'] },
-  { name: 'Corporate 400 Mbps', category: 'Corporate', speed: '400 Mbps', price: null, idealFor: 'Higher-bandwidth business use across multiple teams.', voipInfo: 'Optional; service and pricing confirmed with your quote.', features: ['Business connectivity option', 'Bandwidth tailored to requirements', 'Quote-based pricing', 'Availability confirmed by our team'] },
-  { name: 'Corporate 500 Mbps', category: 'Corporate', speed: '500 Mbps', price: null, idealFor: 'High-bandwidth business connectivity and demanding workloads.', voipInfo: 'Optional; service and pricing confirmed with your quote.', features: ['Business connectivity option', 'Bandwidth tailored to requirements', 'Quote-based pricing', 'Availability confirmed by our team'] },
+  { name: 'Corporate 500 Mbps', category: 'Corporate', speed: '500 Mbps', price: null, idealFor: 'Higher-bandwidth business use across multiple teams.', voipInfo: 'Optional; service and pricing confirmed with your quote.', features: ['Business connectivity option', 'Bandwidth tailored to requirements', 'Quote-based pricing', 'Availability confirmed by our team'] },
+  { name: 'Corporate 1 Gbps', category: 'Corporate', speed: '1 Gbps', price: null, idealFor: 'Maximum-speed connectivity for data-intensive business operations.', voipInfo: 'Optional; service and pricing confirmed with your quote.', features: ['Business connectivity option', 'Bandwidth tailored to requirements', 'Quote-based pricing', 'Availability confirmed by our team'] },
 ]
 
 const selectablePlans = [
-  { name: 'Home 50 Mbps', category: 'Home' },
-  { name: 'Home 75 Mbps', category: 'Home' },
   { name: 'Home 100 Mbps', category: 'Home' },
   { name: 'Home 150 Mbps', category: 'Home' },
   { name: 'Home 200 Mbps', category: 'Home' },
   { name: 'Home 300 Mbps', category: 'Home' },
+  { name: 'Home 500 Mbps', category: 'Home' },
+  { name: 'Home 1 Gbps', category: 'Home' },
   { name: 'Corporate 200 Mbps', category: 'Corporate' },
   { name: 'Corporate 300 Mbps', category: 'Corporate' },
-  { name: 'Corporate 400 Mbps', category: 'Corporate' },
   { name: 'Corporate 500 Mbps', category: 'Corporate' },
+  { name: 'Corporate 1 Gbps', category: 'Corporate' },
 ]
 
 const subscriptionTerms = ['1 month', '3 months', '6 months', '12 months']
@@ -33,7 +33,7 @@ const privacySections = [
   { title: 'Who is responsible for your information', body: 'Nirija Solutions Private Limited is responsible for personal information submitted through this website and our connection enquiry channels.' },
   { title: 'Information you provide', body: 'When you prepare a connection request, you may provide your name, phone number, locality, connection type, chosen plan, and subscription term. Please share only information needed to respond to your enquiry.' },
   { title: 'How we use it', body: 'We use enquiry details to check service availability, respond to requests, prepare service recommendations, and provide customer support. We use information for marketing only where you have separately agreed or where applicable law permits.' },
-  { title: 'Connection request email', body: 'The request form opens a pre-filled email addressed to our NOC team. This website does not send the form automatically; the details are shared with Nirija only if you choose to send that email.' },
+  { title: 'Connection request email', body: 'The request form opens a pre-filled email addressed to our NOC team. This website does not send the form automatically; the details are shared with Nirija Solutions Private Limited only if you choose to send that email.' },
   { title: 'Service providers and embedded content', body: 'The website uses hosting and embedded services, including maps and an internet speed test. Those providers may receive technical information or use their own cookies when their content loads. Their own privacy notices apply to their services.' },
   { title: 'Technical information and cookies', body: 'Our hosting provider may process basic technical logs needed to operate and protect the website. We do not use this website to request sensitive identity documents. If documents are needed for service activation, our team will explain how to submit them through an appropriate channel.' },
   { title: 'Retention and protection', body: 'We keep enquiry information only for as long as reasonably needed to respond, provide services, meet legal obligations, and resolve disputes. We use reasonable safeguards, but no internet transmission or storage method can be guaranteed completely secure.' },
@@ -48,18 +48,19 @@ const termsSections = [
   { title: '3. Plans, terms, and charges', body: 'Plan speeds, availability, and charges are confirmed in the service order. Taxes and other applicable charges may be additional. Prices for corporate services and subscription terms are confirmed by our team before activation.' },
   { title: '4. Network availability', body: 'Service performance can vary with location, equipment, network load, and other conditions. Maintenance, technical faults, power or access issues, and regulatory directions may temporarily interrupt service.' },
   { title: '5. Billing and suspension', body: 'Charges are payable according to the agreed service order. Where permitted by law, service may be restricted or suspended for overdue payment, unlawful use, material breach, or a requirement from a competent authority. Reconnection may require the issue to be resolved and applicable charges to be settled.' },
-  { title: '6. Equipment and installation', body: 'The service order will identify any equipment supplied by Nirija and the applicable installation conditions. Please take reasonable care of supplied equipment and return Nirija-owned equipment when service ends; any charges will be handled as stated in the service order and applicable law.' },
+  { title: '6. Equipment and installation', body: 'The service order will identify any equipment supplied by Nirija Solutions Private Limited and the applicable installation conditions. Please take reasonable care of supplied equipment and return company-owned equipment when service ends; any charges will be handled as stated in the service order and applicable law.' },
   { title: '7. Cancellation and refunds', body: 'Cancellation, equipment recovery, and any eligible refund will follow the service order and applicable law. Any deductions, required documents, and processing timelines will be communicated for the specific service.' },
   { title: '8. Customer responsibilities', body: 'You are responsible for activity carried out through your connection and for providing accurate information. Nothing in these terms removes rights or protections that cannot be excluded under applicable law.' },
   { title: '9. Support and complaints', body: 'For service, billing, or technical assistance, contact noc@nirija.com. We aim to address complaints promptly, with same-day resolution as our stated service target; complex issues may require additional time.' },
-  { title: '10. Changes and legal review', body: 'These terms may be updated to reflect service or legal changes. Indian law applies, subject to applicable consumer protections. The appropriate court venue and final commercial terms must be confirmed by Nirija before these terms are treated as final.' },
+  { title: '10. Changes and legal review', body: 'These terms may be updated to reflect service or legal changes. Indian law applies, subject to applicable consumer protections. The appropriate court venue and final commercial terms must be confirmed by Nirija Solutions Private Limited before these terms are treated as final.' },
 ]
 
 const services = [
-  { name: 'Leased Line Available', description: 'Dedicated connectivity options for teams that need dependable business access.' },
-  { name: 'Home Connection', description: 'Everyday broadband for streaming, remote work, and staying connected.' },
-  { name: 'Corporate Connection', description: 'Business internet options with local support and plans tailored to your needs.' },
-  { name: 'VPN', description: 'Secure connectivity options for teams and distributed workplaces.' },
+  { name: 'Leased Line Available', description: 'Dedicated connectivity options for teams that need dependable business access.', image: '/images/leased-line.svg', imageAlt: 'Fiber light travelling through a high-speed network cable' },
+  { name: 'Home Connection', description: 'Everyday broadband for streaming, remote work, and staying connected.', image: '/images/home-wifi.svg', imageAlt: 'Wi-Fi router connecting devices at home' },
+  { name: 'Corporate Connection', description: 'Business internet options with local support and plans tailored to your needs.', image: '/images/corporate-network.svg', imageAlt: 'Office building connected to a business network' },
+  { name: 'VoIP Service', description: 'Internet-based calling included with 200 Mbps or 1-year plans; otherwise available for an extra charge.', image: '/images/voip-calling.svg', imageAlt: 'Phone handset with sound waves representing VoIP calling' },
+  { name: 'VPN', description: 'Secure connectivity options for teams and distributed workplaces.', image: '/images/secure-vpn.svg', imageAlt: 'Shield representing a secure VPN connection' },
 ]
 
 const connectionTypes = ['Home Connection', 'Corporate Connection', 'Leased Line', 'VPN']
@@ -76,8 +77,6 @@ const coverageAreas = [
   { name: 'Malviya Nagar', pinCode: '110017' },
   { name: 'Ram Manohar Lohia Hospital (RML)', pinCode: '110001' },
 ]
-
-const coveragePinCodes = Array.from(new Set(coverageAreas.map(area => area.pinCode)))
 
 const Icon = ({ name }: { name: 'wifi' | 'phone' | 'check' | 'bolt' | 'shield' | 'headset' | 'pin' | 'menu' | 'arrow' }) => {
   const paths = {
@@ -103,6 +102,9 @@ function App() {
   const [selectedPlan, setSelectedPlan] = useState('')
   const [planSlide, setPlanSlide] = useState(0)
   const [plansPerSlide, setPlansPerSlide] = useState(3)
+  const [isPlanCarouselHovered, setIsPlanCarouselHovered] = useState(false)
+  const [isPlanCarouselFocused, setIsPlanCarouselFocused] = useState(false)
+  const [isPlanCarouselPaused, setIsPlanCarouselPaused] = useState(false)
   const [legalPanel, setLegalPanel] = useState<'privacy' | 'terms' | null>(null)
 
   useEffect(() => {
@@ -184,6 +186,10 @@ function App() {
     : []
   const planSlideCount = Math.ceil(plans.length / plansPerSlide)
   const currentPlanSlide = Math.min(planSlide, planSlideCount - 1)
+  const shouldAutoAdvancePlans = planSlideCount > 1
+    && !isPlanCarouselHovered
+    && !isPlanCarouselFocused
+    && !isPlanCarouselPaused
   const visiblePlans = plans.slice(
     currentPlanSlide * plansPerSlide,
     (currentPlanSlide + 1) * plansPerSlide,
@@ -191,17 +197,29 @@ function App() {
   const firstVisiblePlan = currentPlanSlide * plansPerSlide + 1
   const lastVisiblePlan = Math.min((currentPlanSlide + 1) * plansPerSlide, plans.length)
 
+  const togglePlanCarousel = () => {
+    const shouldPause = !isPlanCarouselPaused
+    setIsPlanCarouselPaused(shouldPause)
+    if (!shouldPause) {
+      setIsPlanCarouselHovered(false)
+      setIsPlanCarouselFocused(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!shouldAutoAdvancePlans) return
+    const timer = window.setInterval(() => {
+      setPlanSlide(slide => (slide + 1) % planSlideCount)
+    }, 5000)
+    return () => window.clearInterval(timer)
+  }, [planSlideCount, shouldAutoAdvancePlans])
+
   return (
     <div className="site">
-      <div className="utility-bar">
-        <div className="container utility-content">
-          <span>Reliable connectivity across New Delhi</span>
-          <a href="mailto:noc@nirija.com">Talk to our team <Icon name="arrow" /></a>
-        </div>
-      </div>
       <header className="header">
         <a className="brand" href="#home" onClick={(e) => { e.preventDefault(); scrollTo('home') }}>
-          <img className="brand-logo" src="/nirija-logo.png" alt="Nirija Solutions" />
+          <img className="brand-logo" src="/nirija-logo.png" alt="" />
+          <span className="brand-company-name">Nirija Solutions Private Limited</span>
         </a>
         <button className="menu-button" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}><Icon name="menu" /></button>
         <nav className={menuOpen ? 'nav open' : 'nav'}>
@@ -213,7 +231,7 @@ function App() {
           <button onClick={() => scrollTo('about')}>About</button>
           <button onClick={() => scrollTo('contact')}>Contact</button>
           <button onClick={() => scrollTo('support')}>Support</button>
-          <a className="admin-login" href="https://admin.nirija.com" target="_blank" rel="noopener noreferrer">Admin Login</a>
+          <a className="admin-login" href="http://103.147.216.50" target="_blank" rel="noopener noreferrer">NMS Login</a>
           <a className="nav-login" href="https://portal.nirija.com/customer_portal" target="_blank" rel="noopener noreferrer">Customer Login</a>
         </nav>
       </header>
@@ -234,6 +252,7 @@ function App() {
                 <div><strong>99.9%</strong><span>Network uptime</span></div>
                 <div><strong>100+</strong><span>Mbps starting</span></div>
                 <div><strong>24/7</strong><span>Local support</span></div>
+                <div><strong>28K+</strong><span>Happy customers</span></div>
               </div>
             </div>
             <div className="hero-visual" aria-label="High speed broadband illustration">
@@ -272,9 +291,9 @@ function App() {
               <p>Internet and network services for homes and businesses.</p>
             </div>
             <div className="services-grid">
-              {services.map((service, index) => (
+              {services.map(service => (
                 <article className="service-card" key={service.name}>
-                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <img className="service-image" src={service.image} alt={service.imageAlt} loading="lazy" />
                   <h3>{service.name}</h3>
                   <p>{service.description}</p>
                 </article>
@@ -289,22 +308,38 @@ function App() {
               <div><span className="kicker">Simple & honest pricing</span><h2>Choose your perfect plan</h2></div>
               <p>Explore all 10 options: six home plans and four corporate plans. Choose a 1, 3, 6, or 12-month term in the connection request form.</p>
             </div>
-            <div className="plan-carousel">
-              <div className="plan-grid" aria-live="polite">
+            <div
+              className="plan-carousel"
+              onMouseEnter={() => setIsPlanCarouselHovered(true)}
+              onMouseLeave={() => setIsPlanCarouselHovered(false)}
+              onFocusCapture={() => setIsPlanCarouselFocused(true)}
+              onBlurCapture={event => {
+                const nextTarget = event.relatedTarget
+                if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+                  setIsPlanCarouselFocused(false)
+                }
+              }}
+            >
+              <div className="plan-grid">
               {visiblePlans.map((plan) => (
                 <article className={plan.popular ? 'plan-card popular' : 'plan-card'} key={plan.name}>
-                  {plan.popular && <div className="popular-label">Most popular</div>}
-                  <span className="plan-category">{plan.category} plan</span>
-                  <div className="plan-top">
-                    <span>{plan.name}</span>
-                    <div className="speed"><strong>{plan.speed.split(' ')[0]}</strong><small>Mbps</small></div>
+                  <div className="plan-card-heading">
+                    <h3 className="plan-name">{plan.name}</h3>
+                    <span className="plan-badge">
+                      {plan.category === 'Corporate' ? 'Quote required' : plan.popular ? 'VoIP included' : 'VoIP with 1-year plan'}
+                    </span>
                   </div>
-                  <p className="plan-description"><strong>Best for</strong>{plan.idealFor}</p>
+                  <div className="plan-speed"><strong>{plan.speed.split(' ')[0]}</strong><em>{plan.speed.split(' ')[1]}</em></div>
                   {plan.price
-                    ? <div className="price"><span>₹</span>{plan.price}<small>/month</small></div>
-                    : <div className="price quote">{plan.category === 'Corporate' ? 'Quote on request' : 'Price on request'}</div>}
-                  <ul>{plan.features.map(feature => <li key={feature}><Icon name="check" />{feature}</li>)}</ul>
-                  <p className="plan-voip"><strong>VoIP:</strong> {plan.voipInfo}</p>
+                    ? <p className="plan-price">₹{plan.price}<small>/ Month</small></p>
+                    : <p className="plan-price quote">{plan.category === 'Corporate' ? 'Quote on request' : 'Price on request'}</p>}
+                  <div className="plan-divider" />
+                  <p className="plan-description"><strong>Perfect For:</strong> {plan.idealFor}</p>
+                  <details className="plan-details">
+                    <summary>Plan details</summary>
+                    <ul>{plan.features.map(feature => <li key={feature}><Icon name="check" />{feature}</li>)}</ul>
+                    <p className="plan-voip"><strong>VoIP:</strong> {plan.voipInfo}</p>
+                  </details>
                   <button onClick={() => {
                     setSelectedConnectionType(plan.category === 'Home' ? 'Home Connection' : 'Corporate Connection')
                     setSelectedPlan(plan.name)
@@ -322,7 +357,7 @@ function App() {
                 >
                   ←
                 </button>
-                <div className="plan-slide-status" aria-live="polite">
+                <div className="plan-slide-status">
                   <span>Showing {firstVisiblePlan}–{lastVisiblePlan} of {plans.length} plans</span>
                   <div className="plan-slide-dots" role="group" aria-label="Choose plan slide">
                     {Array.from({ length: planSlideCount }, (_, index) => (
@@ -336,6 +371,15 @@ function App() {
                       />
                     ))}
                   </div>
+                  <button
+                    type="button"
+                    className="plan-autoplay-toggle"
+                    aria-label={isPlanCarouselPaused ? 'Resume plan slideshow' : 'Pause plan slideshow'}
+                    aria-pressed={isPlanCarouselPaused}
+                    onClick={togglePlanCarousel}
+                  >
+                    {isPlanCarouselPaused ? 'Play' : 'Pause'}
+                  </button>
                 </div>
                 <button
                   type="button"
@@ -450,19 +494,6 @@ function App() {
                   <strong>Coverage is available for {searchedPinCode}</strong>
                 </div>
               )}
-              <div className="areas" aria-label="Service area codes">
-                {coveragePinCodes.map((pinCode, index) => (
-                  <button
-                    key={pinCode}
-                    type="button"
-                    className={searchedPinCode === pinCode ? 'selected' : ''}
-                    style={{ animationDelay: `${index * 45}ms` }}
-                    onClick={() => showPinCodeCoverage(pinCode)}
-                  >
-                    <strong>{pinCode}</strong>
-                  </button>
-                ))}
-              </div>
             </div>
             <div className={searchedPinCode ? 'map-card zoomed' : 'map-card'}>
               <iframe
@@ -503,7 +534,7 @@ function App() {
         <section className="contact section" id="contact">
           <div className="container">
             <div className="section-heading">
-              <div><span className="kicker">Contact Nirija</span><h2>Let’s get you connected</h2></div>
+              <div><span className="kicker">Contact Nirija Solutions Private Limited</span><h2>Let’s get you connected</h2></div>
               <p>Tell us what you need and our New Delhi team will guide you to the right service.</p>
             </div>
             <div className="contact-grid">
@@ -534,7 +565,8 @@ function App() {
         <div className="container footer-grid">
           <div>
             <a className="brand footer-brand" href="#home" onClick={(e) => { e.preventDefault(); scrollTo('home') }}>
-              <img className="brand-logo" src="/nirija-logo.png" alt="Nirija Solutions" />
+              <img className="brand-logo" src="/nirija-logo.png" alt="" />
+              <span className="brand-company-name">Nirija Solutions Private Limited</span>
             </a>
             <p>Reliable internet service for homes and businesses in New Delhi.</p>
           </div>
@@ -560,8 +592,8 @@ function App() {
             <h2 id="legal-title">{legalPanel === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}</h2>
             <p className="legal-intro">
               {legalPanel === 'privacy'
-                ? 'This notice explains how Nirija handles information shared through this website and its connection enquiry flow.'
-                : 'These service terms describe the main conditions for requesting and using Nirija internet services.'}
+                ? 'This notice explains how Nirija Solutions Private Limited handles information shared through this website and its connection enquiry flow.'
+                : 'These service terms describe the main conditions for requesting and using internet services from Nirija Solutions Private Limited.'}
             </p>
             <div className="legal-content">
               {(legalPanel === 'privacy' ? privacySections : termsSections).map(section => (
@@ -571,7 +603,6 @@ function App() {
                 </article>
               ))}
             </div>
-            <p className="legal-review-note">This original website text is a draft for Nirija and should be reviewed against the company’s actual practices and applicable law before being relied on.</p>
           </section>
         </div>
       )}

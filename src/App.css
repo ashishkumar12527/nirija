@@ -105,11 +105,12 @@
 .coverage-copy { padding-right: 50px; }
 .coverage h2 { margin: 12px 0 18px; }
 .coverage-copy > p { color: var(--text); line-height: 1.7; }
-.coverage-form { height: 62px; display: flex; align-items: center; background: white; border: 1px solid #cfdeea; border-radius: 8px; margin-top: 28px; padding: 6px; box-shadow: 0 12px 30px rgba(31,87,128,.07); }
-.coverage-form label { padding: 0 10px; color: var(--blue); } .coverage-form label svg { width: 20px; }
-.coverage-form input { flex: 1; height: 100%; border: 0; outline: 0; min-width: 0; color: var(--navy); }
-.coverage-form button { height: 50px; border: 0; border-radius: 6px; background: var(--blue); color: white; padding: 0 18px; font-weight: 750; }
-.coverage-copy .form-success { color: #168967; font-size: 13px; }
+.connection-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.connection-form label { display: grid; gap: 6px; color: #536278; font-size: 12px; font-weight: 700; }
+.connection-form input, .connection-form select { width: 100%; min-width: 0; height: 44px; border: 1px solid #cfdeea; border-radius: 6px; background: white; color: var(--navy); padding: 0 10px; outline: 0; }
+.connection-form input:focus, .connection-form select:focus { border-color: var(--blue); }
+.connection-form button { grid-column: 1 / -1; width: 100%; }
+.connection-note { margin: 12px 0 0; color: #718196; font-size: 11px; line-height: 1.55; }
 .areas-title { margin: 22px 0 0; color: #718196; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
 .areas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .areas span { border: 1px solid #d5e2ec; border-radius: 20px; color: #718196; background: white; font-size: 11px; padding: 7px 10px; }
@@ -201,7 +202,7 @@ footer { background: #081827; color: #b6c4d1; padding-top: 68px; }
   .coverage-grid { grid-template-columns: 1fr; }
   .coverage-copy { padding-right: 0; }
   .map-card { height: 300px; margin-top: 38px; }
-  .coverage-form button { padding: 0 12px; }
+  .connection-form { grid-template-columns: 1fr; }
   .about-grid { grid-template-columns: 1fr; }
   .about-number { height: 150px; border-right: 0; border-bottom: 1px solid var(--line); }
   .about-number strong { font-size: 90px; } .about-number span { margin-top: 18px; }

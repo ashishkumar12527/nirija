@@ -14,6 +14,8 @@ const services = [
   'VPN',
 ]
 
+const connectionTypes = ['Home Connection', 'Corporate Connection', 'Leased Line', 'VPN']
+
 const coverageAreas = [
   'Sadar',
   'Ramakrishna Ashram',
@@ -43,17 +45,30 @@ const Icon = ({ name }: { name: 'wifi' | 'phone' | 'check' | 'bolt' | 'shield' |
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [sent, setSent] = useState(false)
 
   const scrollTo = (id: string) => {
     setMenuOpen(false)
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const submitInquiry = (event: React.FormEvent<HTMLFormElement>) => {
+  const submitConnectionRequest = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setSent(true)
-    event.currentTarget.reset()
+    const formData = new FormData(event.currentTarget)
+    const name = String(formData.get('name'))
+    const mobile = String(formData.get('mobile'))
+    const connectionType = String(formData.get('connectionType'))
+    const area = String(formData.get('area'))
+    const plan = String(formData.get('plan'))
+    const details = [
+      `Name: ${name}`,
+      `Mobile: ${mobile}`,
+      `Connection type: ${connectionType}`,
+      `Area: ${area}`,
+      `Preferred plan: ${plan}`,
+    ].join('\n')
+    const subject = encodeURIComponent(`New connection request - ${name}`)
+    const body = encodeURIComponent(details)
+    window.location.href = `mailto:noc@nirija.com?subject=${subject}&body=${body}`
   }
 
   return (
@@ -185,14 +200,42 @@ function App() {
           <div className="container coverage-grid">
             <div className="coverage-copy">
               <span className="kicker">Service coverage</span>
-              <h2>Find Nirija in<br />your neighborhood</h2>
-              <p>Enter your area to check availability and request a free connection assessment.</p>
-              <form className="coverage-form" onSubmit={submitInquiry}>
-                <label htmlFor="area"><Icon name="pin" /></label>
-                <input id="area" name="area" placeholder="Enter your area or pincode" required />
-                <button type="submit">Check now</button>
+              <h2>Request a new<br />connection</h2>
+              <p>Share your details and our team will confirm service availability.</p>
+              <form className="connection-form" onSubmit={submitConnectionRequest}>
+                <label>
+                  Name
+                  <input name="name" autoComplete="name" required />
+                </label>
+                <label>
+                  Mobile number
+                  <input name="mobile" type="tel" autoComplete="tel" required />
+                </label>
+                <label>
+                  Connection type
+                  <select name="connectionType" defaultValue="" required>
+                    <option value="" disabled>Select a service</option>
+                    {connectionTypes.map(type => <option key={type}>{type}</option>)}
+                  </select>
+                </label>
+                <label>
+                  Area
+                  <input name="area" list="available-areas" placeholder="Area or locality" required />
+                  <datalist id="available-areas">
+                    {coverageAreas.map(area => <option key={area} value={area} />)}
+                  </datalist>
+                </label>
+                <label>
+                  Preferred plan
+                  <select name="plan" defaultValue="" required>
+                    <option value="" disabled>Select a plan</option>
+                    {plans.map(plan => <option key={plan.name} value={`${plan.name} (${plan.speed})`}>{plan.name} — {plan.speed}</option>)}
+                    <option>Not sure — please recommend</option>
+                  </select>
+                </label>
+                <button className="primary" type="submit">Prepare request <Icon name="arrow" /></button>
               </form>
-              {sent && <p className="form-success">Thank you! Our team will contact you with availability details.</p>}
+              <p className="connection-note">Your email app will open with the request details. Review and press Send to submit it to NOC.</p>
               <p className="areas-title">Currently available</p>
               <div className="areas" aria-label="Currently available service areas">
                 {coverageAreas.map(area => <span key={area}>{area}</span>)}
@@ -226,6 +269,7 @@ function App() {
               <span className="kicker">Need help?</span>
               <h2>We are here 24/7</h2>
               <p>Get connection, billing or technical support from our local team.</p>
+              <p>Complaints are resolved within the same day.</p>
             </div>
             <button className="primary" onClick={() => scrollTo('coverage')}><Icon name="phone" /> Contact support</button>
           </div>

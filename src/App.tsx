@@ -64,7 +64,7 @@ const services = [
 ]
 
 const connectionTypes = ['Home Connection', 'Corporate Connection', 'Leased Line', 'VPN']
-const contactEnquiryTypes = ['Customer support', 'Business connectivity', 'General enquiry']
+const enquiryTypes = ['New connection', 'Customer support', 'Business connectivity', 'General enquiry']
 
 type EnquiryStatus = { type: 'submitting' | 'success' | 'error'; message: string }
 
@@ -126,9 +126,8 @@ function App() {
   const [isPlanCarouselFocused, setIsPlanCarouselFocused] = useState(false)
   const [isPlanCarouselPaused, setIsPlanCarouselPaused] = useState(false)
   const [legalPanel, setLegalPanel] = useState<'privacy' | 'terms' | null>(null)
-  const [connectionRequestStatus, setConnectionRequestStatus] = useState<EnquiryStatus | null>(null)
-  const [contactEnquiryStatus, setContactEnquiryStatus] = useState<EnquiryStatus | null>(null)
-  const [contactEnquiryType, setContactEnquiryType] = useState(contactEnquiryTypes[0])
+  const [enquiryStatus, setEnquiryStatus] = useState<EnquiryStatus | null>(null)
+  const [enquiryType, setEnquiryType] = useState(enquiryTypes[0])
 
   useEffect(() => {
     const updatePlansPerSlide = () => {
@@ -157,53 +156,47 @@ function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const submitConnectionRequest = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const form = event.currentTarget
-    const formData = new FormData(form)
-    setConnectionRequestStatus({ type: 'submitting', message: 'Sending your request securely...' })
-    const result = await sendEnquiry({
-      enquiryType: 'New connection',
-      name: String(formData.get('name') || ''),
-      mobile: String(formData.get('mobile') || ''),
-      connectionType: String(formData.get('connectionType') || ''),
-      area: String(formData.get('area') || ''),
-      plan: String(formData.get('plan') || ''),
-      duration: String(formData.get('duration') || ''),
-      website: String(formData.get('website') || ''),
-    })
-
-    if (!result.ok) {
-      setConnectionRequestStatus({ type: 'error', message: result.message })
-      return
-    }
-
-    form.reset()
+  const openEnquiryForm = (type: string) => {
+    setEnquiryType(type)
     setSelectedConnectionType('')
     setSelectedPlan('')
-    setConnectionRequestStatus({ type: 'success', message: result.message })
+    setEnquiryStatus(null)
+    scrollTo('coverage')
   }
 
-  const submitContactEnquiry = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submitEnquiry = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
     const formData = new FormData(form)
-    setContactEnquiryStatus({ type: 'submitting', message: 'Sending your enquiry securely...' })
-    const result = await sendEnquiry({
-      enquiryType: contactEnquiryType,
+    setEnquiryStatus({ type: 'submitting', message: 'Sending your enquiry securely...' })
+    const payload: Record<string, string> = {
+      enquiryType,
       name: String(formData.get('name') || ''),
       mobile: String(formData.get('mobile') || ''),
-      message: String(formData.get('message') || ''),
       website: String(formData.get('website') || ''),
-    })
+    }
+
+    if (enquiryType === 'New connection') {
+      payload.connectionType = String(formData.get('connectionType') || '')
+      payload.area = String(formData.get('area') || '')
+      payload.plan = String(formData.get('plan') || '')
+      payload.duration = String(formData.get('duration') || '')
+    } else {
+      payload.message = String(formData.get('message') || '')
+    }
+
+    const result = await sendEnquiry(payload)
 
     if (!result.ok) {
-      setContactEnquiryStatus({ type: 'error', message: result.message })
+      setEnquiryStatus({ type: 'error', message: result.message })
       return
     }
 
     form.reset()
-    setContactEnquiryStatus({ type: 'success', message: result.message })
+    setEnquiryType(enquiryTypes[0])
+    setSelectedConnectionType('')
+    setSelectedPlan('')
+    setEnquiryStatus({ type: 'success', message: result.message })
   }
 
   const showPinCodeCoverage = (pinCode: string) => {
@@ -281,7 +274,8 @@ function App() {
           <button onClick={() => scrollTo('about')}>About</button>
           <button onClick={() => scrollTo('contact')}>Contact</button>
           <button onClick={() => scrollTo('support')}>Support</button>
-          <a className="admin-login" href="http://103.147.216.50" target="_blank" rel="noopener noreferrer">NMS Login</a>
+          <a className="admin-login" href="https://admin.nirija.com" target="_blank" rel="noopener noreferrer">Admin Login</a>
+          <a className="admin-login nms-login" href="http://103.147.216.50" target="_blank" rel="noopener noreferrer">NMS Login</a>
           <a className="nav-login" href="https://portal.nirija.com/customer_portal" target="_blank" rel="noopener noreferrer">Customer Login</a>
         </nav>
       </header>
@@ -391,6 +385,7 @@ function App() {
                     <p className="plan-voip"><strong>VoIP:</strong> {plan.voipInfo}</p>
                   </details>
                   <button onClick={() => {
+                    setEnquiryType('New connection')
                     setSelectedConnectionType(plan.category === 'Home' ? 'Home Connection' : 'Corporate Connection')
                     setSelectedPlan(plan.name)
                     scrollTo('coverage')
@@ -465,10 +460,10 @@ function App() {
         <section className="coverage section" id="coverage">
           <div className="container coverage-grid">
             <div className="coverage-copy">
-              <span className="kicker">Service coverage</span>
-              <h2>Request a new<br />connection</h2>
-              <p>Share your details and our team will confirm service availability.</p>
-              <form className="connection-form" onSubmit={submitConnectionRequest}>
+              <span className="kicker">New connections &amp; enquiries</span>
+              <h2>How can we<br />help you?</h2>
+              <p>Send any request to our team using one simple form.</p>
+              <form className="connection-form" onSubmit={submitEnquiry}>
                 <input className="connection-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                 <label>
                   Name
@@ -479,52 +474,81 @@ function App() {
                   <input name="mobile" type="tel" autoComplete="tel" required />
                 </label>
                 <label>
-                  Connection type
+                  Enquiry type
                   <select
-                    name="connectionType"
-                    value={selectedConnectionType}
+                    name="enquiryType"
+                    value={enquiryType}
                     onChange={event => {
-                      setSelectedConnectionType(event.target.value)
+                      setEnquiryType(event.target.value)
+                      setEnquiryStatus(null)
+                      setSelectedConnectionType('')
                       setSelectedPlan('')
                     }}
                     required
                   >
-                    <option value="" disabled>Select a service</option>
-                    {connectionTypes.map(type => <option key={type} value={type}>{type}</option>)}
+                    {enquiryTypes.map(type => <option key={type}>{type}</option>)}
                   </select>
                 </label>
-                <label>
-                  Area
-                  <input name="area" list="available-areas" placeholder="Area or locality" required />
-                  <datalist id="available-areas">
-                    {coverageAreas.map(area => <option key={area.name} value={area.name}>{area.pinCode}</option>)}
-                  </datalist>
-                </label>
-                <label>
-                  Preferred plan
-                  <select name="plan" value={selectedPlan} onChange={event => setSelectedPlan(event.target.value)} required>
-                    <option value="" disabled>{selectedConnectionType ? 'Select a plan' : 'Select a service first'}</option>
-                    {availablePlans.map(plan => <option key={plan.name} value={plan.name}>{plan.name}{plan.category === 'Corporate' ? ' — quote required' : ''}</option>)}
-                    <option>Not sure — please recommend</option>
-                  </select>
-                </label>
-                <label>
-                  Plan duration
-                  <select name="duration" defaultValue="" required>
-                    <option value="" disabled>Select duration</option>
-                    {subscriptionTerms.map(term => <option key={term}>{term}</option>)}
-                  </select>
-                </label>
-                <button className="primary" type="submit" disabled={connectionRequestStatus?.type === 'submitting'}>
-                  {connectionRequestStatus?.type === 'submitting' ? 'Sending...' : 'Send request to Telegram'} <Icon name="arrow" />
+                {enquiryType === 'New connection' ? (
+                  <>
+                    <label>
+                      Connection type
+                      <select
+                        name="connectionType"
+                        value={selectedConnectionType}
+                        onChange={event => {
+                          setSelectedConnectionType(event.target.value)
+                          setSelectedPlan('')
+                        }}
+                        required
+                      >
+                        <option value="" disabled>Select a service</option>
+                        {connectionTypes.map(type => <option key={type} value={type}>{type}</option>)}
+                      </select>
+                    </label>
+                    <label>
+                      Area
+                      <input name="area" list="available-areas" placeholder="Area or locality" required />
+                      <datalist id="available-areas">
+                        {coverageAreas.map(area => <option key={area.name} value={area.name}>{area.pinCode}</option>)}
+                      </datalist>
+                    </label>
+                    <label>
+                      Preferred plan
+                      <select name="plan" value={selectedPlan} onChange={event => setSelectedPlan(event.target.value)} required>
+                        <option value="" disabled>{selectedConnectionType ? 'Select a plan' : 'Select a service first'}</option>
+                        {availablePlans.map(plan => <option key={plan.name} value={plan.name}>{plan.name}{plan.category === 'Corporate' ? ' — quote required' : ''}</option>)}
+                        <option>Not sure — please recommend</option>
+                      </select>
+                    </label>
+                    <label>
+                      Plan duration
+                      <select name="duration" defaultValue="" required>
+                        <option value="" disabled>Select duration</option>
+                        {subscriptionTerms.map(term => <option key={term}>{term}</option>)}
+                      </select>
+                    </label>
+                  </>
+                ) : (
+                  <label className="enquiry-message">
+                    Your message
+                    <textarea name="message" rows={4} maxLength={2000} required />
+                  </label>
+                )}
+                <button className="primary" type="submit" disabled={enquiryStatus?.type === 'submitting'}>
+                  {enquiryStatus?.type === 'submitting' ? 'Sending...' : 'Send enquiry to Telegram'} <Icon name="arrow" />
                 </button>
               </form>
-              {connectionRequestStatus && (
-                <p className={`connection-feedback ${connectionRequestStatus.type}`} role={connectionRequestStatus.type === 'error' ? 'alert' : 'status'}>
-                  {connectionRequestStatus.message}
+              {enquiryStatus && (
+                <p className={`connection-feedback ${enquiryStatus.type}`} role={enquiryStatus.type === 'error' ? 'alert' : 'status'}>
+                  {enquiryStatus.message}
                 </p>
               )}
-              <p className="connection-note">Choose a 1, 3, 6, or 12-month term. Exact pricing and availability will be confirmed by our team; corporate plans are quote-based. Your request will be sent to our Telegram team once the connection is configured.</p>
+              <p className="connection-note">
+                {enquiryType === 'New connection'
+                  ? 'Choose a plan and duration; our Telegram team will confirm pricing and availability.'
+                  : 'Add your message and contact details; our Telegram team will follow up.'}
+              </p>
               <form className="pin-search-form" onSubmit={searchPinCode}>
                 <label htmlFor="coverage-pin">Search your area</label>
                 <div>
@@ -572,7 +596,7 @@ function App() {
               <span className="kicker">Local network. Personal care.</span>
               <h2>Connected to the city,<br />committed to our customers.</h2>
               <p>Nirija Solutions Private Limited provides dependable internet service across New Delhi, combining strong local infrastructure with responsive, human support.</p>
-              <button className="text-link" onClick={() => scrollTo('support')}>Talk to our team <Icon name="arrow" /></button>
+              <button className="text-link" onClick={() => openEnquiryForm('General enquiry')}>Talk to our team <Icon name="arrow" /></button>
             </div>
           </div>
         </section>
@@ -585,7 +609,7 @@ function App() {
               <p>Get connection, billing or technical support from our local team.</p>
               <p>Complaints are resolved within the same day.</p>
             </div>
-            <button className="primary" onClick={() => scrollTo('contact')}><Icon name="phone" /> Contact support</button>
+            <button className="primary" onClick={() => openEnquiryForm('Customer support')}><Icon name="phone" /> Contact support</button>
           </div>
         </section>
 
@@ -600,53 +624,20 @@ function App() {
                 <span>01 / NEW CONNECTIONS</span>
                 <h3>Find a plan for your home</h3>
                 <p>Choose a speed and subscription term. We’ll confirm availability and pricing.</p>
-                <button onClick={() => scrollTo('coverage')}>Request a connection <Icon name="arrow" /></button>
+                <button onClick={() => openEnquiryForm('New connection')}>Request a connection <Icon name="arrow" /></button>
               </article>
               <article className="contact-card">
                 <span>02 / CUSTOMER CARE</span>
                 <h3>Help with your service</h3>
                 <p>Contact our NOC team about technical, account, or billing questions.</p>
-                <button onClick={() => { setContactEnquiryType('Customer support'); scrollTo('contact-enquiry') }}>Send enquiry to Telegram <Icon name="arrow" /></button>
+                <button onClick={() => openEnquiryForm('Customer support')}>Send enquiry to Telegram <Icon name="arrow" /></button>
               </article>
               <article className="contact-card">
                 <span>03 / BUSINESS CONNECTIVITY</span>
                 <h3>Corporate and leased line</h3>
                 <p>Discuss business connectivity, leased lines, or VPN requirements.</p>
-                <button onClick={() => { setContactEnquiryType('Business connectivity'); scrollTo('contact-enquiry') }}>Request a business quote <Icon name="arrow" /></button>
+                <button onClick={() => openEnquiryForm('Business connectivity')}>Request a business quote <Icon name="arrow" /></button>
               </article>
-            </div>
-            <div className="contact-enquiry" id="contact-enquiry">
-              <h3>Send us an enquiry</h3>
-              <p>Customer support, business connectivity, or a general question—send it directly to our Telegram team.</p>
-              <form className="connection-form" onSubmit={submitContactEnquiry}>
-                <input className="connection-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-                <label>
-                  Name
-                  <input name="name" autoComplete="name" required />
-                </label>
-                <label>
-                  Mobile number
-                  <input name="mobile" type="tel" autoComplete="tel" required />
-                </label>
-                <label>
-                  Enquiry type
-                  <select value={contactEnquiryType} onChange={event => setContactEnquiryType(event.target.value)} required>
-                    {contactEnquiryTypes.map(type => <option key={type}>{type}</option>)}
-                  </select>
-                </label>
-                <label className="enquiry-message">
-                  Your message
-                  <textarea name="message" rows={4} maxLength={2000} required />
-                </label>
-                <button className="primary" type="submit" disabled={contactEnquiryStatus?.type === 'submitting'}>
-                  {contactEnquiryStatus?.type === 'submitting' ? 'Sending...' : 'Send enquiry to Telegram'} <Icon name="arrow" />
-                </button>
-              </form>
-              {contactEnquiryStatus && (
-                <p className={`connection-feedback ${contactEnquiryStatus.type}`} role={contactEnquiryStatus.type === 'error' ? 'alert' : 'status'}>
-                  {contactEnquiryStatus.message}
-                </p>
-              )}
             </div>
           </div>
         </section>

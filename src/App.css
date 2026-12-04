@@ -185,11 +185,7 @@
 .contact-card p { margin: 0 0 20px; color: var(--text); font-size: 13px; line-height: 1.65; }
 .contact-card button, .contact-card a { margin-top: auto; border: 0; background: none; padding: 0; color: var(--blue); font-size: 12px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .contact-card svg { width: 15px; }
-.contact-enquiry { max-width: 700px; margin: 48px auto 0; padding: 30px; border: 1px solid var(--line); border-radius: 12px; background: #f7fbfe; }
-.contact-enquiry h3 { margin: 0; color: var(--navy); font-size: 22px; }
-.contact-enquiry > p { color: var(--text); font-size: 13px; line-height: 1.65; }
-.contact-enquiry .connection-form { margin-top: 20px; }
-.contact-enquiry .enquiry-message { grid-column: 1 / -1; }
+.connection-form .enquiry-message { grid-column: 1 / -1; }
 
 footer { background: #081827; color: #b6c4d1; padding-top: 68px; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1.3fr 1.7fr; gap: 45px; padding-bottom: 50px; }

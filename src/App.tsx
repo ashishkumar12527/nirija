@@ -134,7 +134,7 @@ function App() {
             </div>
             <div className="speed-test-frame">
               <iframe
-                src="https://openspeedtest.com/selfhosted"
+                src="https://openspeedtest.com/speedtest"
                 title="OpenSpeedTest internet speed test"
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"

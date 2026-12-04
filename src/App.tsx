@@ -1,0 +1,213 @@
+import { useState } from 'react'
+import './App.css'
+
+const plans = [
+  { name: 'Home Starter', speed: '100 Mbps', price: '599', features: ['Unlimited data', 'Wi-Fi router', 'Free installation', '24/7 support'] },
+  { name: 'Home Plus', speed: '200 Mbps', price: '799', features: ['Unlimited data', 'Dual-band router', 'Free installation', 'Priority support'], popular: true },
+  { name: 'Home Max', speed: '500 Mbps', price: '1199', features: ['Unlimited data', 'Premium Wi-Fi router', 'Free installation', 'Priority support'] },
+]
+
+const Icon = ({ name }: { name: 'wifi' | 'phone' | 'check' | 'bolt' | 'shield' | 'headset' | 'pin' | 'menu' | 'arrow' }) => {
+  const paths = {
+    wifi: <><path d="M5 12.55a11 11 0 0 1 14.08 0" /><path d="M8.53 16.11a6 6 0 0 1 6.95 0" /><path d="M12 20h.01" /></>,
+    phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z" />,
+    check: <path d="m5 12 4 4L19 6" />,
+    bolt: <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />,
+    shield: <path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8z" />,
+    headset: <><path d="M3 14v-2a9 9 0 0 1 18 0v2" /><path d="M21 14v4a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h3zM3 14v4a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2H3z" /></>,
+    pin: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z" /><circle cx="12" cy="10" r="2.5" /></>,
+    menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
+    arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
+  }
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
+}
+
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [sent, setSent] = useState(false)
+
+  const scrollTo = (id: string) => {
+    setMenuOpen(false)
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const submitInquiry = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSent(true)
+    event.currentTarget.reset()
+  }
+
+  return (
+    <div className="site">
+      <header className="header">
+        <a className="brand" href="#home" onClick={(e) => { e.preventDefault(); scrollTo('home') }}>
+          <img className="brand-logo" src="/nirija-logo.png" alt="Nirija Solutions" />
+        </a>
+        <button className="menu-button" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}><Icon name="menu" /></button>
+        <nav className={menuOpen ? 'nav open' : 'nav'}>
+          <button onClick={() => scrollTo('home')}>Home</button>
+          <button onClick={() => scrollTo('plans')}>Plans</button>
+          <button onClick={() => scrollTo('speed-test')}>Speed Test</button>
+          <button onClick={() => scrollTo('coverage')}>Coverage</button>
+          <button onClick={() => scrollTo('about')}>About</button>
+          <button onClick={() => scrollTo('support')}>Support</button>
+          <a className="admin-login" href="https://admin.nirija.com" target="_blank" rel="noopener noreferrer">Admin Login</a>
+          <a className="nav-login" href="https://portal.nirija.com/customer_portal" target="_blank" rel="noopener noreferrer">Customer Login</a>
+        </nav>
+      </header>
+
+      <main>
+        <section className="hero" id="home">
+          <div className="hero-grid"></div>
+          <div className="container hero-content">
+            <div className="hero-copy">
+              <div className="eyebrow"><span></span> Delhi's reliable internet partner</div>
+              <h1>Fast internet.<br /><em>Built for your life.</em></h1>
+              <p>High-speed broadband for homes and businesses across New Delhi. Stream, work and connect without limits.</p>
+              <div className="hero-actions">
+                <button className="primary" onClick={() => scrollTo('plans')}>Explore plans <Icon name="arrow" /></button>
+                <button className="secondary" onClick={() => scrollTo('coverage')}>Check availability</button>
+              </div>
+              <div className="hero-stats">
+                <div><strong>99.9%</strong><span>Network uptime</span></div>
+                <div><strong>100+</strong><span>Mbps starting</span></div>
+                <div><strong>24/7</strong><span>Local support</span></div>
+              </div>
+            </div>
+            <div className="hero-visual" aria-label="High speed broadband illustration">
+              <div className="orb orb-one"></div>
+              <div className="orb orb-two"></div>
+              <div className="router">
+                <div className="router-light"></div>
+                <div className="router-top">
+                  <span></span><span></span><span></span>
+                </div>
+                <div className="router-body">
+                  <i></i><i></i><i></i>
+                </div>
+                <div className="router-base"></div>
+              </div>
+              <div className="speed-card">
+                <span className="pulse"></span>
+                <div><small>Connection</small><strong>Ultra fast</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="trust-strip">
+          <div className="container trust-items">
+            <div><Icon name="bolt" /><span><strong>Lightning fast</strong><small>Low latency network</small></span></div>
+            <div><Icon name="shield" /><span><strong>Secure connection</strong><small>Protected browsing</small></span></div>
+            <div><Icon name="headset" /><span><strong>Local support</strong><small>Here when you need us</small></span></div>
+          </div>
+        </section>
+
+        <section className="plans section" id="plans">
+          <div className="container">
+            <div className="section-heading">
+              <div><span className="kicker">Simple & honest pricing</span><h2>Choose your perfect plan</h2></div>
+              <p>All plans include unlimited data and free installation.</p>
+            </div>
+            <div className="plan-grid">
+              {plans.map((plan) => (
+                <article className={plan.popular ? 'plan-card popular' : 'plan-card'} key={plan.name}>
+                  {plan.popular && <div className="popular-label">Most popular</div>}
+                  <div className="plan-top">
+                    <span>{plan.name}</span>
+                    <div className="speed"><strong>{plan.speed.split(' ')[0]}</strong><small>Mbps</small></div>
+                  </div>
+                  <div className="price"><span>₹</span>{plan.price}<small>/month</small></div>
+                  <ul>{plan.features.map(feature => <li key={feature}><Icon name="check" />{feature}</li>)}</ul>
+                  <button onClick={() => scrollTo('coverage')}>Check availability <Icon name="arrow" /></button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="speed-test section" id="speed-test">
+          <div className="container">
+            <div className="section-heading">
+              <div><span className="kicker">Check your connection</span><h2>Internet speed test</h2></div>
+              <p>Measure your current download speed, upload speed and latency.</p>
+            </div>
+            <div className="speed-test-frame">
+              <iframe
+                src="https://openspeedtest.com/selfhosted"
+                title="OpenSpeedTest internet speed test"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
+            <p className="speed-test-credit">Speed test provided by <a href="https://openspeedtest.com" target="_blank" rel="noopener noreferrer">OpenSpeedTest.com</a></p>
+          </div>
+        </section>
+
+        <section className="coverage section" id="coverage">
+          <div className="container coverage-grid">
+            <div className="coverage-copy">
+              <span className="kicker">Service coverage</span>
+              <h2>Find Nirija in<br />your neighborhood</h2>
+              <p>Enter your area to check availability and request a free connection assessment.</p>
+              <form className="coverage-form" onSubmit={submitInquiry}>
+                <label htmlFor="area"><Icon name="pin" /></label>
+                <input id="area" name="area" placeholder="Enter your area or pincode" required />
+                <button type="submit">Check now</button>
+              </form>
+              {sent && <p className="form-success">Thank you! Our team will contact you with availability details.</p>}
+              <div className="areas"><span>South Delhi</span><span>Lajpat Nagar</span><span>Amar Colony</span></div>
+            </div>
+            <div className="map-card" aria-label="Service map">
+              <div className="map-lines"></div>
+              <div className="map-pin"><Icon name="pin" /><span>Nirija<br />Solutions</span></div>
+              <div className="map-label label-one">Lajpat Nagar</div>
+              <div className="map-label label-two">Amar Colony</div>
+              <div className="map-label label-three">South Delhi</div>
+            </div>
+          </div>
+        </section>
+
+        <section className="about section" id="about">
+          <div className="container about-grid">
+            <div className="about-number"><strong>01</strong><span>About us</span></div>
+            <div className="about-copy">
+              <span className="kicker">Local network. Personal care.</span>
+              <h2>Connected to the city,<br />committed to our customers.</h2>
+              <p>Nirija Solutions Private Limited provides dependable internet service across New Delhi, combining strong local infrastructure with responsive, human support.</p>
+              <button className="text-link" onClick={() => scrollTo('support')}>Talk to our team <Icon name="arrow" /></button>
+            </div>
+          </div>
+        </section>
+
+        <section className="support section" id="support">
+          <div className="container support-card">
+            <div>
+              <span className="kicker">Need help?</span>
+              <h2>We are here 24/7</h2>
+              <p>Get connection, billing or technical support from our local team.</p>
+            </div>
+            <button className="primary" onClick={() => scrollTo('coverage')}><Icon name="phone" /> Contact support</button>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div className="container footer-grid">
+          <div>
+            <a className="brand footer-brand" href="#home" onClick={(e) => { e.preventDefault(); scrollTo('home') }}>
+              <img className="brand-logo" src="/nirija-logo.png" alt="Nirija Solutions" />
+            </a>
+            <p>Reliable internet service for homes and businesses in New Delhi.</p>
+          </div>
+          <div><h3>Company</h3><button onClick={() => scrollTo('about')}>About us</button><button onClick={() => scrollTo('coverage')}>Coverage</button><button onClick={() => scrollTo('support')}>Support</button></div>
+          <div><h3>Services</h3><button onClick={() => scrollTo('plans')}>Broadband plans</button><button onClick={() => scrollTo('plans')}>Business internet</button><a className="footer-link" href="https://portal.nirija.com/customer_portal" target="_blank" rel="noopener noreferrer">Customer portal</a></div>
+          <div><h3>Office</h3><p>A-49, Amar Colony,<br />Lajpat Nagar, Near MCD Park,<br />New Delhi, Delhi 110024</p></div>
+        </div>
+        <div className="container footer-bottom"><span>© 2026 Nirija Solutions Private Limited</span><div><button>Privacy</button><button>Terms</button></div></div>
+      </footer>
+    </div>
+  )
+}
+
+export default App

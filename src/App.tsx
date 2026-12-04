@@ -127,7 +127,7 @@ function App() {
           <div className="hero-grid"></div>
           <div className="container hero-content">
             <div className="hero-copy">
-              <div className="eyebrow"><span></span> Delhi's reliable internet partner</div>
+              <div className="eyebrow"><span></span> Delhi's reliable internet provider</div>
               <h1>Fast internet.<br /><em>Built for your life.</em></h1>
               <p>High-speed broadband for homes and businesses across New Delhi. Stream, work and connect without limits.</p>
               <div className="hero-actions">

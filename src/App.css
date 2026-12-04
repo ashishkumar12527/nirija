@@ -108,6 +108,13 @@
 .plan-card.popular > button { background: var(--blue); color: white; border-color: var(--blue); }
 .plan-card > button svg { width: 16px; }
 .plan-note { margin: 18px 0 0; color: #78889a; font-size: 12px; }
+.plan-carousel-controls { margin-top: 28px; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.plan-carousel-controls > button { width: 42px; height: 42px; border: 1px solid #cbdbea; border-radius: 50%; background: white; color: var(--navy); font-size: 19px; }
+.plan-carousel-controls > button:disabled { opacity: .4; cursor: not-allowed; }
+.plan-slide-status { display: grid; justify-items: center; gap: 9px; color: var(--text); font-size: 12px; }
+.plan-slide-dots { display: flex; align-items: center; gap: 8px; }
+.plan-slide-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #cbdbea; }
+.plan-slide-dots button.active { width: 20px; border-radius: 8px; background: var(--blue); }
 
 .speed-test { background: #f7fbfe; }
 .speed-test-frame { width: min(100%, 760px); height: 400px; margin-inline: auto; overflow: hidden; position: relative; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 16px 42px rgba(26,71,107,.08); animation: speed-test-reveal .7s cubic-bezier(.2,.75,.3,1) both; }
@@ -217,6 +224,7 @@ footer { background: #081827; color: #b6c4d1; padding-top: 68px; }
   .hero-visual { transform: scale(.78); transform-origin: left center; }
   .orb-one { right: -100px; }
   .trust-items > div:not(:first-child) { padding-left: 20px; }
+  .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .coverage-grid { grid-template-columns: 46% 54%; }
   .coverage-copy { padding-right: 24px; }
   .contact-grid { grid-template-columns: 1fr; }

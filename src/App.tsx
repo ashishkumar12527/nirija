@@ -101,7 +101,22 @@ function App() {
   const [pinCodeError, setPinCodeError] = useState('')
   const [selectedConnectionType, setSelectedConnectionType] = useState('')
   const [selectedPlan, setSelectedPlan] = useState('')
+  const [planSlide, setPlanSlide] = useState(0)
+  const [plansPerSlide, setPlansPerSlide] = useState(3)
   const [legalPanel, setLegalPanel] = useState<'privacy' | 'terms' | null>(null)
+
+  useEffect(() => {
+    const updatePlansPerSlide = () => {
+      setPlansPerSlide(window.innerWidth <= 700 ? 1 : window.innerWidth <= 900 ? 2 : 3)
+    }
+    updatePlansPerSlide()
+    window.addEventListener('resize', updatePlansPerSlide)
+    return () => window.removeEventListener('resize', updatePlansPerSlide)
+  }, [])
+
+  useEffect(() => {
+    setPlanSlide(0)
+  }, [plansPerSlide])
 
   useEffect(() => {
     if (!legalPanel) return
@@ -149,11 +164,11 @@ function App() {
     event.preventDefault()
     const pinCode = pinCodeQuery.trim()
     if (!/^\d{6}$/.test(pinCode)) {
-      setPinCodeError('Enter a valid 6-digit PIN code.')
+      setPinCodeError('Enter a valid 6-digit number.')
       return
     }
     if (!coverageAreas.some(area => area.pinCode === pinCode)) {
-      setPinCodeError('We do not currently list coverage for this PIN code.')
+      setPinCodeError('We do not currently list coverage for this location.')
       return
     }
     showPinCodeCoverage(pinCode)
@@ -167,6 +182,14 @@ function App() {
   const availablePlans = selectedConnectionType
     ? selectablePlans.filter(plan => plan.category === planCategory)
     : []
+  const planSlideCount = Math.ceil(plans.length / plansPerSlide)
+  const currentPlanSlide = Math.min(planSlide, planSlideCount - 1)
+  const visiblePlans = plans.slice(
+    currentPlanSlide * plansPerSlide,
+    (currentPlanSlide + 1) * plansPerSlide,
+  )
+  const firstVisiblePlan = currentPlanSlide * plansPerSlide + 1
+  const lastVisiblePlan = Math.min((currentPlanSlide + 1) * plansPerSlide, plans.length)
 
   return (
     <div className="site">
@@ -266,8 +289,9 @@ function App() {
               <div><span className="kicker">Simple & honest pricing</span><h2>Choose your perfect plan</h2></div>
               <p>Explore all 10 options: six home plans and four corporate plans. Choose a 1, 3, 6, or 12-month term in the connection request form.</p>
             </div>
-            <div className="plan-grid">
-              {plans.map((plan) => (
+            <div className="plan-carousel">
+              <div className="plan-grid" aria-live="polite">
+              {visiblePlans.map((plan) => (
                 <article className={plan.popular ? 'plan-card popular' : 'plan-card'} key={plan.name}>
                   {plan.popular && <div className="popular-label">Most popular</div>}
                   <span className="plan-category">{plan.category} plan</span>
@@ -288,6 +312,40 @@ function App() {
                   }}>Check availability <Icon name="arrow" /></button>
                 </article>
               ))}
+              </div>
+              <div className="plan-carousel-controls">
+                <button
+                  type="button"
+                  aria-label="Previous plans"
+                  onClick={() => setPlanSlide(currentPlanSlide - 1)}
+                  disabled={currentPlanSlide === 0}
+                >
+                  ←
+                </button>
+                <div className="plan-slide-status" aria-live="polite">
+                  <span>Showing {firstVisiblePlan}–{lastVisiblePlan} of {plans.length} plans</span>
+                  <div className="plan-slide-dots" role="group" aria-label="Choose plan slide">
+                    {Array.from({ length: planSlideCount }, (_, index) => (
+                      <button
+                        key={index}
+                        type="button"
+                        aria-label={`Show plan slide ${index + 1}`}
+                        aria-pressed={index === currentPlanSlide}
+                        className={index === currentPlanSlide ? 'active' : ''}
+                        onClick={() => setPlanSlide(index)}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Next plans"
+                  onClick={() => setPlanSlide(currentPlanSlide + 1)}
+                  disabled={currentPlanSlide === planSlideCount - 1}
+                >
+                  →
+                </button>
+              </div>
             </div>
             <p className="plan-note">*Terms and conditions apply. Home prices marked “Price on request” and all corporate plans require a quote. VoIP is included with the 200 Mbps home plan or a 1-year subscription; otherwise, it is available for an extra charge.</p>
           </div>
@@ -366,7 +424,7 @@ function App() {
               </form>
               <p className="connection-note">Choose a 1, 3, 6, or 12-month term. Exact pricing and availability will be confirmed by our team; corporate plans are quote-based. Your email app will open with the request details—review and press Send to submit it to NOC.</p>
               <form className="pin-search-form" onSubmit={searchPinCode}>
-                <label htmlFor="coverage-pin">Find coverage by PIN code</label>
+                <label htmlFor="coverage-pin">Search your area</label>
                 <div>
                   <input
                     id="coverage-pin"
@@ -375,7 +433,7 @@ function App() {
                     inputMode="numeric"
                     pattern="[0-9]{6}"
                     maxLength={6}
-                    placeholder="Enter 6-digit PIN code"
+                    placeholder="Enter 6-digit number"
                     value={pinCodeQuery}
                     onChange={event => {
                       setPinCodeQuery(event.target.value)
@@ -389,11 +447,10 @@ function App() {
               </form>
               {searchedPinCode && (
                 <div className="pin-search-results" aria-live="polite">
-                  <strong>Coverage is available for PIN code {searchedPinCode}</strong>
+                  <strong>Coverage is available for {searchedPinCode}</strong>
                 </div>
               )}
-              <p className="areas-title">Currently available</p>
-              <div className="areas" aria-label="Currently available service PIN codes">
+              <div className="areas" aria-label="Service area codes">
                 {coveragePinCodes.map((pinCode, index) => (
                   <button
                     key={pinCode}
@@ -411,7 +468,7 @@ function App() {
               <iframe
                 key={searchedPinCode || 'new-delhi'}
                 src={mapSrc}
-                title={searchedPinCode ? `Map for PIN code ${searchedPinCode}` : 'New Delhi service coverage map'}
+                title={searchedPinCode ? `Coverage map for ${searchedPinCode}` : 'New Delhi service coverage map'}
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
               />

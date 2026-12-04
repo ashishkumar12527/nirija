@@ -1,17 +1,65 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 const plans = [
-  { name: 'Home Starter', speed: '100 Mbps', price: '599', idealFor: 'Everyday browsing, video calls, and HD streaming.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', '24/7 support'] },
-  { name: 'Home Plus', speed: '200 Mbps', price: '799', idealFor: 'Work from home, online classes, and multi-device streaming.', voipInfo: 'VoIP service included.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'], popular: true },
-  { name: 'Home Max', speed: '500 Mbps', price: '1199', idealFor: '4K streaming, large downloads, and multiple connected devices.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'] },
+  { name: 'Home 50 Mbps', category: 'Home', speed: '50 Mbps', price: null, idealFor: 'Light browsing, email, and a few connected devices.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Local support'] },
+  { name: 'Home 75 Mbps', category: 'Home', speed: '75 Mbps', price: null, idealFor: 'Everyday browsing, video calls, and HD streaming.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Local support'] },
+  { name: 'Home 100 Mbps', category: 'Home', speed: '100 Mbps', price: '599', idealFor: 'Everyday browsing, video calls, and HD streaming.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', '24/7 support'] },
+  { name: 'Home 150 Mbps', category: 'Home', speed: '150 Mbps', price: null, idealFor: 'Work from home, online classes, and smooth streaming.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Local support'] },
+  { name: 'Home 200 Mbps', category: 'Home', speed: '200 Mbps', price: '799', idealFor: 'Work from home, online classes, and multi-device streaming.', voipInfo: 'VoIP service included.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'], popular: true },
+  { name: 'Home 300 Mbps', category: 'Home', speed: '300 Mbps', price: null, idealFor: '4K streaming, large downloads, and multiple connected devices.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Priority support'] },
+  { name: 'Corporate 200 Mbps', category: 'Corporate', speed: '200 Mbps', price: null, idealFor: 'Business connectivity for teams that need dependable internet.', voipInfo: 'Optional; service and pricing confirmed with your quote.', features: ['Business connectivity option', 'Bandwidth tailored to requirements', 'Quote-based pricing', 'Availability confirmed by our team'] },
+  { name: 'Corporate 300 Mbps', category: 'Corporate', speed: '300 Mbps', price: null, idealFor: 'Business connectivity for growing teams and busy workplaces.', voipInfo: 'Optional; service and pricing confirmed with your quote.', features: ['Business connectivity option', 'Bandwidth tailored to requirements', 'Quote-based pricing', 'Availability confirmed by our team'] },
+  { name: 'Corporate 400 Mbps', category: 'Corporate', speed: '400 Mbps', price: null, idealFor: 'Higher-bandwidth business use across multiple teams.', voipInfo: 'Optional; service and pricing confirmed with your quote.', features: ['Business connectivity option', 'Bandwidth tailored to requirements', 'Quote-based pricing', 'Availability confirmed by our team'] },
+  { name: 'Corporate 500 Mbps', category: 'Corporate', speed: '500 Mbps', price: null, idealFor: 'High-bandwidth business connectivity and demanding workloads.', voipInfo: 'Optional; service and pricing confirmed with your quote.', features: ['Business connectivity option', 'Bandwidth tailored to requirements', 'Quote-based pricing', 'Availability confirmed by our team'] },
+]
+
+const selectablePlans = [
+  { name: 'Home 50 Mbps', category: 'Home' },
+  { name: 'Home 75 Mbps', category: 'Home' },
+  { name: 'Home 100 Mbps', category: 'Home' },
+  { name: 'Home 150 Mbps', category: 'Home' },
+  { name: 'Home 200 Mbps', category: 'Home' },
+  { name: 'Home 300 Mbps', category: 'Home' },
+  { name: 'Corporate 200 Mbps', category: 'Corporate' },
+  { name: 'Corporate 300 Mbps', category: 'Corporate' },
+  { name: 'Corporate 400 Mbps', category: 'Corporate' },
+  { name: 'Corporate 500 Mbps', category: 'Corporate' },
+]
+
+const subscriptionTerms = ['1 month', '3 months', '6 months', '12 months']
+
+const privacySections = [
+  { title: 'Who is responsible for your information', body: 'Nirija Solutions Private Limited is responsible for personal information submitted through this website and our connection enquiry channels.' },
+  { title: 'Information you provide', body: 'When you prepare a connection request, you may provide your name, phone number, locality, connection type, chosen plan, and subscription term. Please share only information needed to respond to your enquiry.' },
+  { title: 'How we use it', body: 'We use enquiry details to check service availability, respond to requests, prepare service recommendations, and provide customer support. We use information for marketing only where you have separately agreed or where applicable law permits.' },
+  { title: 'Connection request email', body: 'The request form opens a pre-filled email addressed to our NOC team. This website does not send the form automatically; the details are shared with Nirija only if you choose to send that email.' },
+  { title: 'Service providers and embedded content', body: 'The website uses hosting and embedded services, including maps and an internet speed test. Those providers may receive technical information or use their own cookies when their content loads. Their own privacy notices apply to their services.' },
+  { title: 'Technical information and cookies', body: 'Our hosting provider may process basic technical logs needed to operate and protect the website. We do not use this website to request sensitive identity documents. If documents are needed for service activation, our team will explain how to submit them through an appropriate channel.' },
+  { title: 'Retention and protection', body: 'We keep enquiry information only for as long as reasonably needed to respond, provide services, meet legal obligations, and resolve disputes. We use reasonable safeguards, but no internet transmission or storage method can be guaranteed completely secure.' },
+  { title: 'Your choices and requests', body: 'You may contact us to request access, correction, deletion, or withdrawal of consent where those rights apply. Some information may need to be retained to meet legal or service obligations.' },
+  { title: 'Children', body: 'This website is intended for adults arranging internet service. A parent or lawful guardian should make enquiries on behalf of a child where required by applicable law.' },
+  { title: 'Contact and updates', body: 'For privacy questions or requests, email noc@nirija.com. We may update this notice when our practices or applicable requirements change; the current version will be posted here.' },
+]
+
+const termsSections = [
+  { title: '1. Service requests and activation', body: 'A request submitted through this website is an enquiry, not confirmation that service is available or active. Activation depends on coverage, technical feasibility, verification, and completion of the service order and any documents required by law.' },
+  { title: '2. Subscriber use', body: 'Use the service for lawful purposes and keep account credentials and equipment secure. You may not resell, redistribute, or misuse the service in a way that violates law, a service order, or network requirements.' },
+  { title: '3. Plans, terms, and charges', body: 'Plan speeds, availability, and charges are confirmed in the service order. Taxes and other applicable charges may be additional. Prices for corporate services and subscription terms are confirmed by our team before activation.' },
+  { title: '4. Network availability', body: 'Service performance can vary with location, equipment, network load, and other conditions. Maintenance, technical faults, power or access issues, and regulatory directions may temporarily interrupt service.' },
+  { title: '5. Billing and suspension', body: 'Charges are payable according to the agreed service order. Where permitted by law, service may be restricted or suspended for overdue payment, unlawful use, material breach, or a requirement from a competent authority. Reconnection may require the issue to be resolved and applicable charges to be settled.' },
+  { title: '6. Equipment and installation', body: 'The service order will identify any equipment supplied by Nirija and the applicable installation conditions. Please take reasonable care of supplied equipment and return Nirija-owned equipment when service ends; any charges will be handled as stated in the service order and applicable law.' },
+  { title: '7. Cancellation and refunds', body: 'Cancellation, equipment recovery, and any eligible refund will follow the service order and applicable law. Any deductions, required documents, and processing timelines will be communicated for the specific service.' },
+  { title: '8. Customer responsibilities', body: 'You are responsible for activity carried out through your connection and for providing accurate information. Nothing in these terms removes rights or protections that cannot be excluded under applicable law.' },
+  { title: '9. Support and complaints', body: 'For service, billing, or technical assistance, contact noc@nirija.com. We aim to address complaints promptly, with same-day resolution as our stated service target; complex issues may require additional time.' },
+  { title: '10. Changes and legal review', body: 'These terms may be updated to reflect service or legal changes. Indian law applies, subject to applicable consumer protections. The appropriate court venue and final commercial terms must be confirmed by Nirija before these terms are treated as final.' },
 ]
 
 const services = [
-  'Leased Line Available',
-  'Home Connection',
-  'Corporate Connection',
-  'VPN',
+  { name: 'Leased Line Available', description: 'Dedicated connectivity options for teams that need dependable business access.' },
+  { name: 'Home Connection', description: 'Everyday broadband for streaming, remote work, and staying connected.' },
+  { name: 'Corporate Connection', description: 'Business internet options with local support and plans tailored to your needs.' },
+  { name: 'VPN', description: 'Secure connectivity options for teams and distributed workplaces.' },
 ]
 
 const connectionTypes = ['Home Connection', 'Corporate Connection', 'Leased Line', 'VPN']
@@ -51,6 +99,18 @@ function App() {
   const [pinCodeQuery, setPinCodeQuery] = useState('')
   const [searchedPinCode, setSearchedPinCode] = useState('')
   const [pinCodeError, setPinCodeError] = useState('')
+  const [selectedConnectionType, setSelectedConnectionType] = useState('')
+  const [selectedPlan, setSelectedPlan] = useState('')
+  const [legalPanel, setLegalPanel] = useState<'privacy' | 'terms' | null>(null)
+
+  useEffect(() => {
+    if (!legalPanel) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLegalPanel(null)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [legalPanel])
 
   const scrollTo = (id: string) => {
     setMenuOpen(false)
@@ -65,12 +125,14 @@ function App() {
     const connectionType = String(formData.get('connectionType'))
     const area = String(formData.get('area'))
     const plan = String(formData.get('plan'))
+    const duration = String(formData.get('duration'))
     const details = [
       `Name: ${name}`,
       `Mobile: ${mobile}`,
       `Connection type: ${connectionType}`,
       `Area: ${area}`,
       `Preferred plan: ${plan}`,
+      `Plan duration: ${duration}`,
     ].join('\n')
     const subject = encodeURIComponent(`New connection request - ${name}`)
     const body = encodeURIComponent(details)
@@ -101,9 +163,19 @@ function App() {
     ? `${searchedPinCode}, New Delhi, India`
     : 'New Delhi, India'
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=${searchedPinCode ? 15 : 11}&output=embed`
+  const planCategory = selectedConnectionType === 'Home Connection' ? 'Home' : 'Corporate'
+  const availablePlans = selectedConnectionType
+    ? selectablePlans.filter(plan => plan.category === planCategory)
+    : []
 
   return (
     <div className="site">
+      <div className="utility-bar">
+        <div className="container utility-content">
+          <span>Reliable connectivity across New Delhi</span>
+          <a href="mailto:noc@nirija.com">Talk to our team <Icon name="arrow" /></a>
+        </div>
+      </div>
       <header className="header">
         <a className="brand" href="#home" onClick={(e) => { e.preventDefault(); scrollTo('home') }}>
           <img className="brand-logo" src="/nirija-logo.png" alt="Nirija Solutions" />
@@ -116,6 +188,7 @@ function App() {
           <button onClick={() => scrollTo('speed-test')}>Speed Test</button>
           <button onClick={() => scrollTo('coverage')}>Coverage</button>
           <button onClick={() => scrollTo('about')}>About</button>
+          <button onClick={() => scrollTo('contact')}>Contact</button>
           <button onClick={() => scrollTo('support')}>Support</button>
           <a className="admin-login" href="https://admin.nirija.com" target="_blank" rel="noopener noreferrer">Admin Login</a>
           <a className="nav-login" href="https://portal.nirija.com/customer_portal" target="_blank" rel="noopener noreferrer">Customer Login</a>
@@ -177,9 +250,10 @@ function App() {
             </div>
             <div className="services-grid">
               {services.map((service, index) => (
-                <article className="service-card" key={service}>
+                <article className="service-card" key={service.name}>
                   <span>{String(index + 1).padStart(2, '0')}</span>
-                  <h3>{service}</h3>
+                  <h3>{service.name}</h3>
+                  <p>{service.description}</p>
                 </article>
               ))}
             </div>
@@ -190,25 +264,32 @@ function App() {
           <div className="container">
             <div className="section-heading">
               <div><span className="kicker">Simple & honest pricing</span><h2>Choose your perfect plan</h2></div>
-              <p>All plans include unlimited data and free installation.</p>
+              <p>Explore all 10 options: six home plans and four corporate plans. Choose a 1, 3, 6, or 12-month term in the connection request form.</p>
             </div>
             <div className="plan-grid">
               {plans.map((plan) => (
                 <article className={plan.popular ? 'plan-card popular' : 'plan-card'} key={plan.name}>
                   {plan.popular && <div className="popular-label">Most popular</div>}
+                  <span className="plan-category">{plan.category} plan</span>
                   <div className="plan-top">
                     <span>{plan.name}</span>
                     <div className="speed"><strong>{plan.speed.split(' ')[0]}</strong><small>Mbps</small></div>
                   </div>
                   <p className="plan-description"><strong>Best for</strong>{plan.idealFor}</p>
-                  <div className="price"><span>₹</span>{plan.price}<small>/month</small></div>
+                  {plan.price
+                    ? <div className="price"><span>₹</span>{plan.price}<small>/month</small></div>
+                    : <div className="price quote">{plan.category === 'Corporate' ? 'Quote on request' : 'Price on request'}</div>}
                   <ul>{plan.features.map(feature => <li key={feature}><Icon name="check" />{feature}</li>)}</ul>
                   <p className="plan-voip"><strong>VoIP:</strong> {plan.voipInfo}</p>
-                  <button onClick={() => scrollTo('coverage')}>Check availability <Icon name="arrow" /></button>
+                  <button onClick={() => {
+                    setSelectedConnectionType(plan.category === 'Home' ? 'Home Connection' : 'Corporate Connection')
+                    setSelectedPlan(plan.name)
+                    scrollTo('coverage')
+                  }}>Check availability <Icon name="arrow" /></button>
                 </article>
               ))}
             </div>
-            <p className="plan-note">*Terms and conditions apply. VoIP is included with the 200 Mbps plan or a 1-year subscription; otherwise, it is available for an extra charge.</p>
+            <p className="plan-note">*Terms and conditions apply. Home prices marked “Price on request” and all corporate plans require a quote. VoIP is included with the 200 Mbps home plan or a 1-year subscription; otherwise, it is available for an extra charge.</p>
           </div>
         </section>
 
@@ -246,9 +327,17 @@ function App() {
                 </label>
                 <label>
                   Connection type
-                  <select name="connectionType" defaultValue="" required>
+                  <select
+                    name="connectionType"
+                    value={selectedConnectionType}
+                    onChange={event => {
+                      setSelectedConnectionType(event.target.value)
+                      setSelectedPlan('')
+                    }}
+                    required
+                  >
                     <option value="" disabled>Select a service</option>
-                    {connectionTypes.map(type => <option key={type}>{type}</option>)}
+                    {connectionTypes.map(type => <option key={type} value={type}>{type}</option>)}
                   </select>
                 </label>
                 <label>
@@ -260,15 +349,22 @@ function App() {
                 </label>
                 <label>
                   Preferred plan
-                  <select name="plan" defaultValue="" required>
-                    <option value="" disabled>Select a plan</option>
-                    {plans.map(plan => <option key={plan.name} value={`${plan.name} (${plan.speed})`}>{plan.name} — {plan.speed}</option>)}
+                  <select name="plan" value={selectedPlan} onChange={event => setSelectedPlan(event.target.value)} required>
+                    <option value="" disabled>{selectedConnectionType ? 'Select a plan' : 'Select a service first'}</option>
+                    {availablePlans.map(plan => <option key={plan.name} value={plan.name}>{plan.name}{plan.category === 'Corporate' ? ' — quote required' : ''}</option>)}
                     <option>Not sure — please recommend</option>
+                  </select>
+                </label>
+                <label>
+                  Plan duration
+                  <select name="duration" defaultValue="" required>
+                    <option value="" disabled>Select duration</option>
+                    {subscriptionTerms.map(term => <option key={term}>{term}</option>)}
                   </select>
                 </label>
                 <button className="primary" type="submit">Prepare request <Icon name="arrow" /></button>
               </form>
-              <p className="connection-note">Your email app will open with the request details. Review and press Send to submit it to NOC.</p>
+              <p className="connection-note">Choose a 1, 3, 6, or 12-month term. Exact pricing and availability will be confirmed by our team; corporate plans are quote-based. Your email app will open with the request details—review and press Send to submit it to NOC.</p>
               <form className="pin-search-form" onSubmit={searchPinCode}>
                 <label htmlFor="coverage-pin">Find coverage by PIN code</label>
                 <div>
@@ -343,7 +439,36 @@ function App() {
               <p>Get connection, billing or technical support from our local team.</p>
               <p>Complaints are resolved within the same day.</p>
             </div>
-            <button className="primary" onClick={() => scrollTo('coverage')}><Icon name="phone" /> Contact support</button>
+            <button className="primary" onClick={() => scrollTo('contact')}><Icon name="phone" /> Contact support</button>
+          </div>
+        </section>
+
+        <section className="contact section" id="contact">
+          <div className="container">
+            <div className="section-heading">
+              <div><span className="kicker">Contact Nirija</span><h2>Let’s get you connected</h2></div>
+              <p>Tell us what you need and our New Delhi team will guide you to the right service.</p>
+            </div>
+            <div className="contact-grid">
+              <article className="contact-card">
+                <span>01 / NEW CONNECTIONS</span>
+                <h3>Find a plan for your home</h3>
+                <p>Choose a speed and subscription term. We’ll confirm availability and pricing.</p>
+                <button onClick={() => scrollTo('coverage')}>Request a connection <Icon name="arrow" /></button>
+              </article>
+              <article className="contact-card">
+                <span>02 / CUSTOMER CARE</span>
+                <h3>Help with your service</h3>
+                <p>Contact our NOC team about technical, account, or billing questions.</p>
+                <a href="mailto:noc@nirija.com?subject=Customer%20support">Email customer support <Icon name="arrow" /></a>
+              </article>
+              <article className="contact-card">
+                <span>03 / BUSINESS CONNECTIVITY</span>
+                <h3>Corporate and leased line</h3>
+                <p>Discuss business connectivity, leased lines, or VPN requirements.</p>
+                <a href="mailto:noc@nirija.com?subject=Business%20connectivity%20enquiry">Request a business quote <Icon name="arrow" /></a>
+              </article>
+            </div>
           </div>
         </section>
       </main>
@@ -356,12 +481,43 @@ function App() {
             </a>
             <p>Reliable internet service for homes and businesses in New Delhi.</p>
           </div>
-          <div><h3>Company</h3><button onClick={() => scrollTo('about')}>About us</button><button onClick={() => scrollTo('coverage')}>Coverage</button><button onClick={() => scrollTo('support')}>Support</button></div>
+          <div><h3>Company</h3><button onClick={() => scrollTo('about')}>About us</button><button onClick={() => scrollTo('coverage')}>Coverage</button><button onClick={() => scrollTo('contact')}>Contact</button></div>
           <div><h3>Services</h3><button onClick={() => scrollTo('plans')}>Broadband plans</button><button onClick={() => scrollTo('plans')}>Business internet</button><a className="footer-link" href="https://portal.nirija.com/customer_portal" target="_blank" rel="noopener noreferrer">Customer portal</a></div>
           <div><h3>Office</h3><p>A-49, Amar Colony,<br />Lajpat Nagar, Near MCD Park,<br />New Delhi, Delhi 110024</p></div>
         </div>
-        <div className="container footer-bottom"><span>© 2026 Nirija Solutions Private Limited</span><div><button>Privacy</button><button>Terms</button></div></div>
+        <div className="container footer-bottom"><span>© 2026 Nirija Solutions Private Limited</span><div><button onClick={() => setLegalPanel('privacy')}>Privacy</button><button onClick={() => setLegalPanel('terms')}>Terms</button></div></div>
       </footer>
+      {legalPanel && (
+        <div className="legal-backdrop" onClick={() => setLegalPanel(null)}>
+          <section
+            className="legal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="legal-title"
+            onClick={event => event.stopPropagation()}
+          >
+            <div className="legal-heading">
+              <span className="kicker">Nirija Solutions Private Limited</span>
+              <button className="legal-close" autoFocus aria-label="Close" onClick={() => setLegalPanel(null)}>×</button>
+            </div>
+            <h2 id="legal-title">{legalPanel === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions'}</h2>
+            <p className="legal-intro">
+              {legalPanel === 'privacy'
+                ? 'This notice explains how Nirija handles information shared through this website and its connection enquiry flow.'
+                : 'These service terms describe the main conditions for requesting and using Nirija internet services.'}
+            </p>
+            <div className="legal-content">
+              {(legalPanel === 'privacy' ? privacySections : termsSections).map(section => (
+                <article key={section.title}>
+                  <h3>{section.title}</h3>
+                  <p>{section.body}</p>
+                </article>
+              ))}
+            </div>
+            <p className="legal-review-note">This original website text is a draft for Nirija and should be reviewed against the company’s actual practices and applicable law before being relied on.</p>
+          </section>
+        </div>
+      )}
     </div>
   )
 }

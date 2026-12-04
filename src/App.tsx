@@ -33,7 +33,7 @@ const privacySections = [
   { title: 'Who is responsible for your information', body: 'Nirija Solutions Private Limited is responsible for personal information submitted through this website and our connection enquiry channels.' },
   { title: 'Information you provide', body: 'When you prepare a connection request, you may provide your name, phone number, locality, connection type, chosen plan, and subscription term. Please share only information needed to respond to your enquiry.' },
   { title: 'How we use it', body: 'We use enquiry details to check service availability, respond to requests, prepare service recommendations, and provide customer support. We use information for marketing only where you have separately agreed or where applicable law permits.' },
-  { title: 'Connection request email', body: 'The request form opens a pre-filled email addressed to our NOC team. This website does not send the form automatically; the details are shared with Nirija Solutions Private Limited only if you choose to send that email.' },
+  { title: 'Website enquiries and Telegram', body: 'When you submit a connection, support, business, or general enquiry through this website, the details you provide are sent to Nirija Solutions Private Limited through our Telegram bot so our team can respond. Telegram may process this information under its own privacy terms. Do not include information that is not needed to handle your enquiry.' },
   { title: 'Service providers and embedded content', body: 'The website uses hosting and embedded services, including maps and an internet speed test. Those providers may receive technical information or use their own cookies when their content loads. Their own privacy notices apply to their services.' },
   { title: 'Technical information and cookies', body: 'Our hosting provider may process basic technical logs needed to operate and protect the website. We do not use this website to request sensitive identity documents. If documents are needed for service activation, our team will explain how to submit them through an appropriate channel.' },
   { title: 'Retention and protection', body: 'We keep enquiry information only for as long as reasonably needed to respond, provide services, meet legal obligations, and resolve disputes. We use reasonable safeguards, but no internet transmission or storage method can be guaranteed completely secure.' },
@@ -64,6 +64,26 @@ const services = [
 ]
 
 const connectionTypes = ['Home Connection', 'Corporate Connection', 'Leased Line', 'VPN']
+const contactEnquiryTypes = ['Customer support', 'Business connectivity', 'General enquiry']
+
+type EnquiryStatus = { type: 'submitting' | 'success' | 'error'; message: string }
+
+const sendEnquiry = async (payload: Record<string, string>) => {
+  try {
+    const response = await fetch('/api/connection-request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    const result: unknown = await response.json().catch(() => null)
+    const message = result && typeof result === 'object' && 'message' in result && typeof result.message === 'string'
+      ? result.message
+      : 'Could not send your enquiry. Please try again.'
+    return { ok: response.ok, message }
+  } catch {
+    return { ok: false, message: 'Could not send your enquiry. Please check your connection and try again.' }
+  }
+}
 
 const coverageAreas = [
   { name: 'Sadar Bazaar', pinCode: '110006' },
@@ -106,6 +126,9 @@ function App() {
   const [isPlanCarouselFocused, setIsPlanCarouselFocused] = useState(false)
   const [isPlanCarouselPaused, setIsPlanCarouselPaused] = useState(false)
   const [legalPanel, setLegalPanel] = useState<'privacy' | 'terms' | null>(null)
+  const [connectionRequestStatus, setConnectionRequestStatus] = useState<EnquiryStatus | null>(null)
+  const [contactEnquiryStatus, setContactEnquiryStatus] = useState<EnquiryStatus | null>(null)
+  const [contactEnquiryType, setContactEnquiryType] = useState(contactEnquiryTypes[0])
 
   useEffect(() => {
     const updatePlansPerSlide = () => {
@@ -134,26 +157,53 @@ function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const submitConnectionRequest = (event: React.FormEvent<HTMLFormElement>) => {
+  const submitConnectionRequest = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    const name = String(formData.get('name'))
-    const mobile = String(formData.get('mobile'))
-    const connectionType = String(formData.get('connectionType'))
-    const area = String(formData.get('area'))
-    const plan = String(formData.get('plan'))
-    const duration = String(formData.get('duration'))
-    const details = [
-      `Name: ${name}`,
-      `Mobile: ${mobile}`,
-      `Connection type: ${connectionType}`,
-      `Area: ${area}`,
-      `Preferred plan: ${plan}`,
-      `Plan duration: ${duration}`,
-    ].join('\n')
-    const subject = encodeURIComponent(`New connection request - ${name}`)
-    const body = encodeURIComponent(details)
-    window.location.href = `mailto:noc@nirija.com?subject=${subject}&body=${body}`
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    setConnectionRequestStatus({ type: 'submitting', message: 'Sending your request securely...' })
+    const result = await sendEnquiry({
+      enquiryType: 'New connection',
+      name: String(formData.get('name') || ''),
+      mobile: String(formData.get('mobile') || ''),
+      connectionType: String(formData.get('connectionType') || ''),
+      area: String(formData.get('area') || ''),
+      plan: String(formData.get('plan') || ''),
+      duration: String(formData.get('duration') || ''),
+      website: String(formData.get('website') || ''),
+    })
+
+    if (!result.ok) {
+      setConnectionRequestStatus({ type: 'error', message: result.message })
+      return
+    }
+
+    form.reset()
+    setSelectedConnectionType('')
+    setSelectedPlan('')
+    setConnectionRequestStatus({ type: 'success', message: result.message })
+  }
+
+  const submitContactEnquiry = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    setContactEnquiryStatus({ type: 'submitting', message: 'Sending your enquiry securely...' })
+    const result = await sendEnquiry({
+      enquiryType: contactEnquiryType,
+      name: String(formData.get('name') || ''),
+      mobile: String(formData.get('mobile') || ''),
+      message: String(formData.get('message') || ''),
+      website: String(formData.get('website') || ''),
+    })
+
+    if (!result.ok) {
+      setContactEnquiryStatus({ type: 'error', message: result.message })
+      return
+    }
+
+    form.reset()
+    setContactEnquiryStatus({ type: 'success', message: result.message })
   }
 
   const showPinCodeCoverage = (pinCode: string) => {
@@ -419,6 +469,7 @@ function App() {
               <h2>Request a new<br />connection</h2>
               <p>Share your details and our team will confirm service availability.</p>
               <form className="connection-form" onSubmit={submitConnectionRequest}>
+                <input className="connection-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                 <label>
                   Name
                   <input name="name" autoComplete="name" required />
@@ -464,9 +515,16 @@ function App() {
                     {subscriptionTerms.map(term => <option key={term}>{term}</option>)}
                   </select>
                 </label>
-                <button className="primary" type="submit">Prepare request <Icon name="arrow" /></button>
+                <button className="primary" type="submit" disabled={connectionRequestStatus?.type === 'submitting'}>
+                  {connectionRequestStatus?.type === 'submitting' ? 'Sending...' : 'Send request to Telegram'} <Icon name="arrow" />
+                </button>
               </form>
-              <p className="connection-note">Choose a 1, 3, 6, or 12-month term. Exact pricing and availability will be confirmed by our team; corporate plans are quote-based. Your email app will open with the request details—review and press Send to submit it to NOC.</p>
+              {connectionRequestStatus && (
+                <p className={`connection-feedback ${connectionRequestStatus.type}`} role={connectionRequestStatus.type === 'error' ? 'alert' : 'status'}>
+                  {connectionRequestStatus.message}
+                </p>
+              )}
+              <p className="connection-note">Choose a 1, 3, 6, or 12-month term. Exact pricing and availability will be confirmed by our team; corporate plans are quote-based. Your request will be sent to our Telegram team once the connection is configured.</p>
               <form className="pin-search-form" onSubmit={searchPinCode}>
                 <label htmlFor="coverage-pin">Search your area</label>
                 <div>
@@ -548,14 +606,47 @@ function App() {
                 <span>02 / CUSTOMER CARE</span>
                 <h3>Help with your service</h3>
                 <p>Contact our NOC team about technical, account, or billing questions.</p>
-                <a href="mailto:noc@nirija.com?subject=Customer%20support">Email customer support <Icon name="arrow" /></a>
+                <button onClick={() => { setContactEnquiryType('Customer support'); scrollTo('contact-enquiry') }}>Send enquiry to Telegram <Icon name="arrow" /></button>
               </article>
               <article className="contact-card">
                 <span>03 / BUSINESS CONNECTIVITY</span>
                 <h3>Corporate and leased line</h3>
                 <p>Discuss business connectivity, leased lines, or VPN requirements.</p>
-                <a href="mailto:noc@nirija.com?subject=Business%20connectivity%20enquiry">Request a business quote <Icon name="arrow" /></a>
+                <button onClick={() => { setContactEnquiryType('Business connectivity'); scrollTo('contact-enquiry') }}>Request a business quote <Icon name="arrow" /></button>
               </article>
+            </div>
+            <div className="contact-enquiry" id="contact-enquiry">
+              <h3>Send us an enquiry</h3>
+              <p>Customer support, business connectivity, or a general question—send it directly to our Telegram team.</p>
+              <form className="connection-form" onSubmit={submitContactEnquiry}>
+                <input className="connection-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                <label>
+                  Name
+                  <input name="name" autoComplete="name" required />
+                </label>
+                <label>
+                  Mobile number
+                  <input name="mobile" type="tel" autoComplete="tel" required />
+                </label>
+                <label>
+                  Enquiry type
+                  <select value={contactEnquiryType} onChange={event => setContactEnquiryType(event.target.value)} required>
+                    {contactEnquiryTypes.map(type => <option key={type}>{type}</option>)}
+                  </select>
+                </label>
+                <label className="enquiry-message">
+                  Your message
+                  <textarea name="message" rows={4} maxLength={2000} required />
+                </label>
+                <button className="primary" type="submit" disabled={contactEnquiryStatus?.type === 'submitting'}>
+                  {contactEnquiryStatus?.type === 'submitting' ? 'Sending...' : 'Send enquiry to Telegram'} <Icon name="arrow" />
+                </button>
+              </form>
+              {contactEnquiryStatus && (
+                <p className={`connection-feedback ${contactEnquiryStatus.type}`} role={contactEnquiryStatus.type === 'error' ? 'alert' : 'status'}>
+                  {contactEnquiryStatus.message}
+                </p>
+              )}
             </div>
           </div>
         </section>

@@ -130,9 +130,16 @@
 .coverage-copy > p { color: var(--text); line-height: 1.7; }
 .connection-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
 .connection-form label { display: grid; gap: 6px; color: #536278; font-size: 12px; font-weight: 700; }
-.connection-form input, .connection-form select { width: 100%; min-width: 0; height: 44px; border: 1px solid #cfdeea; border-radius: 6px; background: white; color: var(--navy); padding: 0 10px; outline: 0; }
-.connection-form input:focus, .connection-form select:focus { border-color: var(--blue); }
+.connection-form input, .connection-form select, .connection-form textarea { width: 100%; min-width: 0; height: 44px; border: 1px solid #cfdeea; border-radius: 6px; background: white; color: var(--navy); padding: 0 10px; outline: 0; }
+.connection-form input:focus, .connection-form select:focus, .connection-form textarea:focus { border-color: var(--blue); }
+.connection-form textarea { height: auto; min-height: 110px; padding: 10px; resize: vertical; font: inherit; }
 .connection-form button { grid-column: 1 / -1; width: 100%; }
+.connection-form button:disabled { opacity: .7; cursor: wait; }
+.connection-trap { position: absolute; width: 1px !important; height: 1px !important; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.connection-feedback { margin: 12px 0 0; font-size: 13px; line-height: 1.5; }
+.connection-feedback.success { color: #16794b; }
+.connection-feedback.error { color: #b43e48; }
+.connection-feedback.submitting { color: #536278; }
 .connection-note { margin: 12px 0 0; color: #718196; font-size: 11px; line-height: 1.55; }
 .pin-search-form { margin-top: 22px; }
 .pin-search-form > label { display: block; margin-bottom: 7px; color: var(--navy); font-size: 12px; font-weight: 800; }
@@ -178,6 +185,11 @@
 .contact-card p { margin: 0 0 20px; color: var(--text); font-size: 13px; line-height: 1.65; }
 .contact-card button, .contact-card a { margin-top: auto; border: 0; background: none; padding: 0; color: var(--blue); font-size: 12px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .contact-card svg { width: 15px; }
+.contact-enquiry { max-width: 700px; margin: 48px auto 0; padding: 30px; border: 1px solid var(--line); border-radius: 12px; background: #f7fbfe; }
+.contact-enquiry h3 { margin: 0; color: var(--navy); font-size: 22px; }
+.contact-enquiry > p { color: var(--text); font-size: 13px; line-height: 1.65; }
+.contact-enquiry .connection-form { margin-top: 20px; }
+.contact-enquiry .enquiry-message { grid-column: 1 / -1; }
 
 footer { background: #081827; color: #b6c4d1; padding-top: 68px; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1.3fr 1.7fr; gap: 45px; padding-bottom: 50px; }

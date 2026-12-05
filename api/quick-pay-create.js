@@ -87,7 +87,15 @@ export default async function handler(req, res) {
 
     const verified = await verifySignedResponse(result, config.merchantKey)
     if (!paytmResponse.ok || !verified || !txnToken || result?.body?.resultInfo?.resultStatus !== 'S') {
-      console.error('Paytm could not initiate a Quick Pay transaction.', result?.body?.resultInfo?.resultMsg || paytmResponse.status)
+      const resultInfo = result?.body?.resultInfo
+      console.error('Paytm could not initiate a Quick Pay transaction.', {
+        httpStatus: paytmResponse.status,
+        resultCode: resultInfo?.resultCode || null,
+        resultStatus: resultInfo?.resultStatus || null,
+        resultMessage: resultInfo?.resultMsg || null,
+        signatureVerified: verified,
+        transactionTokenPresent: Boolean(txnToken),
+      })
       return respond(res, 502, 'Paytm could not start the payment. Please try again or contact support.')
     }
 

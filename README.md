@@ -30,4 +30,6 @@ The Vercel function at `/api/connection-request` sends new connection, customer 
 
 Quick Pay accepts INR amounts from ₹1 to ₹1,00,000. The amount is validated on the server, payment status is verified server-to-server with Paytm, and only confirmed successful transactions are sent to Telegram with customer details and the Paytm transaction ID. Transaction details carried through the Paytm callback are encrypted and authenticated with the merchant key.
 
+Quick Pay is available at `/quick-pay`, alongside a Customer Login card. Vercel rewrites this route to the single-page app entry point.
+
 Redeploy after setting the variables. Enquiry and Quick Pay forms report a setup error until their required credentials are configured. For local testing, use Vercel's development runtime so `/api` functions are available; plain `npm run dev` starts only the Vite frontend.

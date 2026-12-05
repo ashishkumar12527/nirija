@@ -157,7 +157,68 @@ const Icon = ({ name }: { name: 'wifi' | 'phone' | 'check' | 'bolt' | 'shield' |
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 
+function QuickPayPage({
+  onSubmit,
+  status,
+}: {
+  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void
+  status: EnquiryStatus | null
+}) {
+  return (
+    <section className="quick-pay-page section">
+      <div className="container">
+        <div className="quick-pay-page-heading">
+          <span className="kicker">Payments &amp; account access</span>
+          <h1>Quick Pay &amp; Customer Login</h1>
+          <p>Make a secure payment or sign in to manage your Nirija account.</p>
+        </div>
+        <div className="quick-pay-page-grid">
+          <article className="quick-pay-panel">
+            <span className="kicker">Secure Paytm checkout</span>
+            <h2>Quick Pay</h2>
+            <p>Enter the customer details and amount. We confirm your payment with Paytm before notifying our team.</p>
+            <span className="quick-pay-limit">Amount: ₹1 to ₹1,00,000</span>
+            <form className="quick-pay-form" onSubmit={onSubmit}>
+              <input className="connection-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+              <label>
+                Customer name
+                <input name="name" autoComplete="name" maxLength={100} required />
+              </label>
+              <label>
+                Customer mobile number
+                <input name="mobile" type="tel" autoComplete="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" minLength={10} maxLength={10} required />
+              </label>
+              <label>
+                Amount (INR)
+                <input name="amount" type="number" inputMode="decimal" min="1" max="100000" step="0.01" placeholder="e.g. 599" required />
+              </label>
+              <button className="primary" type="submit" disabled={status?.type === 'submitting'}>
+                {status?.type === 'submitting' ? 'Please wait...' : 'Pay securely with Paytm'} <Icon name="arrow" />
+              </button>
+              {status && (
+                <p className={`connection-feedback ${status.type}`} role={status.type === 'error' ? 'alert' : 'status'}>
+                  {status.message}
+                </p>
+              )}
+            </form>
+          </article>
+          <article className="customer-login-panel">
+            <span className="kicker">Already a Nirija customer?</span>
+            <div className="customer-login-icon"><Icon name="wifi" /></div>
+            <h2>Customer Login</h2>
+            <p>Open your customer portal to access your account and manage your internet service.</p>
+            <a className="primary" href="https://portal.nirija.com/customer_portal" target="_blank" rel="noopener noreferrer">
+              Go to Customer Portal <Icon name="arrow" />
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function App() {
+  const isQuickPayPage = window.location.pathname.replace(/\/+$/, '') === '/quick-pay'
   const [menuOpen, setMenuOpen] = useState(false)
   const [pinCodeQuery, setPinCodeQuery] = useState('')
   const [searchedPinCode, setSearchedPinCode] = useState('')
@@ -177,6 +238,9 @@ function App() {
   useEffect(() => {
     const query = new URLSearchParams(window.location.search)
     const result = query.get('quickPay')
+    document.title = isQuickPayPage
+      ? 'Quick Pay & Customer Login | Nirija Solutions'
+      : 'Nirija Solutions Private Limited | Internet Services in New Delhi'
     if (!result) return
 
     const txnId = query.get('txnId')
@@ -195,7 +259,7 @@ function App() {
     }
 
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`)
-  }, [])
+  }, [isQuickPayPage])
 
   useEffect(() => {
     const updatePlansPerSlide = () => {
@@ -221,6 +285,10 @@ function App() {
 
   const scrollTo = (id: string) => {
     setMenuOpen(false)
+    if (window.location.pathname !== '/') {
+      window.location.assign(`/#${id}`)
+      return
+    }
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
 
@@ -407,18 +475,24 @@ function App() {
           <button onClick={() => scrollTo('home')}>Home</button>
           <button onClick={() => scrollTo('services')}>Services</button>
           <button onClick={() => scrollTo('plans')}>Plans</button>
-          <button onClick={() => scrollTo('quick-pay')}>Quick Pay</button>
           <button onClick={() => scrollTo('speed-test')}>Speed Test</button>
           <button onClick={() => scrollTo('coverage')}>Coverage</button>
           <button onClick={() => scrollTo('about')}>About</button>
           <button onClick={() => scrollTo('contact')}>Contact</button>
           <button onClick={() => scrollTo('support')}>Support</button>
           <a className="admin-login" href="https://admin.nirija.com" target="_blank" rel="noopener noreferrer">Admin Login</a>
-          <a className="nav-login" href="https://portal.nirija.com/customer_portal" target="_blank" rel="noopener noreferrer">Customer Login</a>
+          <div className="nav-account-links">
+            <a className="nav-page-link" href="/quick-pay" onClick={() => setMenuOpen(false)}>Quick Pay</a>
+            <a className="nav-login" href="https://portal.nirija.com/customer_portal" target="_blank" rel="noopener noreferrer">Customer Login</a>
+          </div>
         </nav>
       </header>
 
       <main>
+        {isQuickPayPage ? (
+          <QuickPayPage onSubmit={submitQuickPay} status={quickPayStatus} />
+        ) : (
+          <>
         <section className="hero" id="home">
           <div className="hero-grid"></div>
           <div className="container hero-content">
@@ -575,40 +649,6 @@ function App() {
               </div>
             </div>
             <p className="plan-note">*Terms and conditions apply. Home prices marked “Price on request” and all corporate plans require a quote. VoIP is included with the 200 Mbps home plan or a 1-year subscription; otherwise, it is available for an extra charge.</p>
-          </div>
-        </section>
-
-        <section className="quick-pay section" id="quick-pay">
-          <div className="container quick-pay-layout">
-            <div className="quick-pay-copy">
-              <span className="kicker">Secure Paytm checkout</span>
-              <h2>Quick Pay</h2>
-              <p>Enter the customer details and amount to pay securely with Paytm. Your payment is confirmed with Paytm before our team is notified.</p>
-              <span className="quick-pay-limit">Amount: ₹1 to ₹1,00,000</span>
-            </div>
-            <form className="quick-pay-form" onSubmit={submitQuickPay}>
-              <input className="connection-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-              <label>
-                Customer name
-                <input name="name" autoComplete="name" maxLength={100} required />
-              </label>
-              <label>
-                Customer mobile number
-                <input name="mobile" type="tel" autoComplete="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" minLength={10} maxLength={10} required />
-              </label>
-              <label>
-                Amount (INR)
-                <input name="amount" type="number" inputMode="decimal" min="1" max="100000" step="0.01" placeholder="e.g. 599" required />
-              </label>
-              <button className="primary" type="submit" disabled={quickPayStatus?.type === 'submitting'}>
-                {quickPayStatus?.type === 'submitting' ? 'Please wait...' : 'Pay securely with Paytm'} <Icon name="arrow" />
-              </button>
-              {quickPayStatus && (
-                <p className={`connection-feedback ${quickPayStatus.type}`} role={quickPayStatus.type === 'error' ? 'alert' : 'status'}>
-                  {quickPayStatus.message}
-                </p>
-              )}
-            </form>
           </div>
         </section>
 
@@ -813,6 +853,8 @@ function App() {
             </div>
           </div>
         </section>
+          </>
+        )}
       </main>
 
       <footer>

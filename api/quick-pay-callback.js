@@ -9,7 +9,7 @@ import {
 const respond = (res, status, message) => res.status(status).json({ message })
 
 function redirectToResult(res, baseUrl, result, values = {}) {
-  const destination = new URL('/', baseUrl)
+  const destination = new URL('/quick-pay', baseUrl)
   destination.searchParams.set('quickPay', result)
   for (const [key, value] of Object.entries(values)) {
     if (value) destination.searchParams.set(key, value)

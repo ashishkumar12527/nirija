@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/quick-pay",
+      "destination": "/"
+    }
+  ]
+}

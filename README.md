@@ -26,7 +26,7 @@ The Vercel function at `/api/connection-request` sends new connection, customer 
 - `TELEGRAM_CHAT_ID`: the private chat or group ID where requests should arrive. Start the bot in a private chat, or add it to the target group first; use the bot's `getUpdates` response to find the destination's `chat.id`.
 - `PAYTM_MID`: the MID shown in the Paytm merchant dashboard.
 - `PAYTM_MERCHANT_KEY`: the matching merchant key. Store it as a secret; do not share or expose it in frontend variables.
-- `PAYTM_ENV`: set to `sandbox` for test payments. The sandbox website name (`WEBSTAGING`) is selected automatically. Switch to `production` only after Paytm activates the merchant account and supplies production credentials; production website name (`DEFAULT`) is selected automatically.
+- `PAYTM_ENV`: set to `sandbox` for test payments. The sandbox website name (`WEBSTAGING`) and website channel ID (`WEB`) are used automatically. Switch to `production` only after Paytm activates the merchant account and supplies production credentials; production website name (`DEFAULT`) is selected automatically.
 
 Quick Pay accepts INR amounts from ₹1 to ₹1,00,000. The amount is validated on the server, payment status is verified server-to-server with Paytm, and only confirmed successful transactions are sent to Telegram with customer details and the Paytm transaction ID. Transaction details carried through the Paytm callback are encrypted and authenticated with the merchant key.
 

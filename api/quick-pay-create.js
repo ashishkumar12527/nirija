@@ -72,6 +72,7 @@ export default async function handler(req, res) {
       },
     }
     const signedRequest = await makeSignedRequest(requestBody, config.merchantKey)
+    signedRequest.head.channelId = 'WEB'
     const paytmResponse = await fetch(
       `${config.endpoint}/theia/api/v1/initiateTransaction?mid=${encodeURIComponent(config.mid)}&orderId=${encodeURIComponent(orderId)}`,
       {

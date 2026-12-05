@@ -118,6 +118,19 @@
 .plan-slide-dots button.active { width: 20px; border-radius: 8px; background: var(--blue); }
 .plan-autoplay-toggle { border: 0; background: transparent; color: var(--blue); font-size: 11px; font-weight: 750; }
 
+.quick-pay { background: #f2f8fc; }
+.quick-pay-layout { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 70px; }
+.quick-pay-copy h2 { margin: 12px 0 16px; color: var(--navy); font-size: 44px; line-height: 1.12; letter-spacing: -2px; }
+.quick-pay-copy p { max-width: 470px; color: var(--text); line-height: 1.75; }
+.quick-pay-limit { display: inline-block; margin-top: 12px; color: var(--blue); font-size: 13px; font-weight: 750; }
+.quick-pay-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 16px 42px rgba(26,71,107,.07); }
+.quick-pay-form label { display: grid; gap: 7px; color: #536278; font-size: 12px; font-weight: 700; }
+.quick-pay-form label:first-of-type, .quick-pay-form label:nth-of-type(2), .quick-pay-form button, .quick-pay-form .connection-feedback { grid-column: 1 / -1; }
+.quick-pay-form input { width: 100%; min-width: 0; height: 46px; border: 1px solid #cfdeea; border-radius: 6px; background: white; color: var(--navy); padding: 0 11px; outline: 0; }
+.quick-pay-form input:focus { border-color: var(--blue); }
+.quick-pay-form .primary { width: 100%; }
+.quick-pay-form .connection-feedback { margin: 0; }
+
 .speed-test { background: #f7fbfe; }
 .speed-test-frame { width: min(100%, 760px); height: 400px; margin-inline: auto; overflow: hidden; position: relative; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 16px 42px rgba(26,71,107,.08); animation: speed-test-reveal .7s cubic-bezier(.2,.75,.3,1) both; }
 .speed-test-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -268,6 +281,9 @@ footer { background: #081827; color: #b6c4d1; padding-top: 68px; }
   .section-heading h2, .coverage h2, .about h2, .support h2 { font-size: 36px; }
   .section-heading p { margin-top: 15px; }
   .speed-test-frame { height: 340px; }
+  .quick-pay-layout { grid-template-columns: 1fr; gap: 28px; }
+  .quick-pay-copy h2 { font-size: 36px; }
+  .quick-pay-form { padding: 22px; }
   .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .service-image { height: 84px; }
   .plan-grid { grid-template-columns: 1fr; gap: 22px; }

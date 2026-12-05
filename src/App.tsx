@@ -1,6 +1,50 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
+type PaytmCheckoutConfig = {
+  root: string
+  flow: 'DEFAULT'
+  data: { orderId: string; token: string; tokenType: 'TXN_TOKEN'; amount: string }
+  merchant: { redirect: boolean }
+  handler: {
+    transactionStatusCallback: (status: unknown) => void
+    notifyMerchant: (eventName: string, data: unknown) => void
+  }
+}
+
+declare global {
+  interface Window {
+    Paytm?: {
+      CheckoutJS: {
+        init: (config: PaytmCheckoutConfig) => Promise<void>
+        invoke: () => void
+      }
+    }
+  }
+}
+
+type QuickPayResponse = {
+  orderId: string
+  txnToken: string
+  amount: string
+  mid: string
+  checkoutScriptUrl: string
+}
+
+const loadPaytmCheckout = (src: string) => new Promise<void>((resolve, reject) => {
+  if (window.Paytm?.CheckoutJS) {
+    resolve()
+    return
+  }
+  const script = document.createElement('script')
+  script.src = src
+  script.async = true
+  script.crossOrigin = 'anonymous'
+  script.onload = () => resolve()
+  script.onerror = () => reject(new Error('Paytm checkout could not be loaded.'))
+  document.head.appendChild(script)
+})
+
 const plans = [
   { name: 'Home 100 Mbps', category: 'Home', speed: '100 Mbps', price: '599', idealFor: 'Everyday browsing, video calls, and HD streaming.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', '24/7 support'] },
   { name: 'Home 150 Mbps', category: 'Home', speed: '150 Mbps', price: null, idealFor: 'Work from home, online classes, and smooth streaming.', voipInfo: 'Included with a 1-year plan; extra charge on monthly plans.', features: ['Unlimited data', '5 GHz dual-band Wi-Fi router', 'Free installation*', 'Local support'] },
@@ -34,7 +78,7 @@ const privacySections = [
   { title: 'Information you provide', body: 'When you prepare a connection request, you may provide your name, phone number, locality, connection type, chosen plan, and subscription term. Please share only information needed to respond to your enquiry.' },
   { title: 'How we use it', body: 'We use enquiry details to check service availability, respond to requests, prepare service recommendations, and provide customer support. We use information for marketing only where you have separately agreed or where applicable law permits.' },
   { title: 'Website enquiries and Telegram', body: 'When you submit a connection, support, business, or general enquiry through this website, the details you provide are sent to Nirija Solutions Private Limited through our Telegram bot so our team can respond. Telegram may process this information under its own privacy terms. Do not include information that is not needed to handle your enquiry.' },
-  { title: 'Service providers and embedded content', body: 'The website uses hosting and embedded services, including maps and an internet speed test. Those providers may receive technical information or use their own cookies when their content loads. Their own privacy notices apply to their services.' },
+  { title: 'Payments and service providers', body: 'Quick Pay transactions are processed by Paytm Payment Gateway. Payment details are handled by Paytm under its own privacy and security terms; this website does not collect or store card, UPI PIN, or banking credentials. We receive transaction status and reference details to confirm payment and notify our team through Telegram. The website also uses hosting, maps, and an internet speed test, whose providers may process technical information under their own privacy notices.' },
   { title: 'Technical information and cookies', body: 'Our hosting provider may process basic technical logs needed to operate and protect the website. We do not use this website to request sensitive identity documents. If documents are needed for service activation, our team will explain how to submit them through an appropriate channel.' },
   { title: 'Retention and protection', body: 'We keep enquiry information only for as long as reasonably needed to respond, provide services, meet legal obligations, and resolve disputes. We use reasonable safeguards, but no internet transmission or storage method can be guaranteed completely secure.' },
   { title: 'Your choices and requests', body: 'You may contact us to request access, correction, deletion, or withdrawal of consent where those rights apply. Some information may need to be retained to meet legal or service obligations.' },
@@ -45,7 +89,7 @@ const privacySections = [
 const termsSections = [
   { title: '1. Service requests and activation', body: 'A request submitted through this website is an enquiry, not confirmation that service is available or active. Activation depends on coverage, technical feasibility, verification, and completion of the service order and any documents required by law.' },
   { title: '2. Subscriber use', body: 'Use the service for lawful purposes and keep account credentials and equipment secure. You may not resell, redistribute, or misuse the service in a way that violates law, a service order, or network requirements.' },
-  { title: '3. Plans, terms, and charges', body: 'Plan speeds, availability, and charges are confirmed in the service order. Taxes and other applicable charges may be additional. Prices for corporate services and subscription terms are confirmed by our team before activation.' },
+  { title: '3. Plans, terms, and charges', body: 'Plan speeds, availability, and charges are confirmed in the service order. Quick Pay accepts customer-entered payments from ₹1 to ₹1,00,000 through Paytm Payment Gateway; confirm the amount due with our team before paying. Taxes and other applicable charges may be additional. Prices for corporate services and subscription terms are confirmed by our team before activation.' },
   { title: '4. Network availability', body: 'Service performance can vary with location, equipment, network load, and other conditions. Maintenance, technical faults, power or access issues, and regulatory directions may temporarily interrupt service.' },
   { title: '5. Billing and suspension', body: 'Charges are payable according to the agreed service order. Where permitted by law, service may be restricted or suspended for overdue payment, unlawful use, material breach, or a requirement from a competent authority. Reconnection may require the issue to be resolved and applicable charges to be settled.' },
   { title: '6. Equipment and installation', body: 'The service order will identify any equipment supplied by Nirija Solutions Private Limited and the applicable installation conditions. Please take reasonable care of supplied equipment and return company-owned equipment when service ends; any charges will be handled as stated in the service order and applicable law.' },
@@ -128,6 +172,30 @@ function App() {
   const [legalPanel, setLegalPanel] = useState<'privacy' | 'terms' | null>(null)
   const [enquiryStatus, setEnquiryStatus] = useState<EnquiryStatus | null>(null)
   const [enquiryType, setEnquiryType] = useState(enquiryTypes[0])
+  const [quickPayStatus, setQuickPayStatus] = useState<EnquiryStatus | null>(null)
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search)
+    const result = query.get('quickPay')
+    if (!result) return
+
+    const txnId = query.get('txnId')
+    const notification = query.get('notification')
+    if (result === 'success') {
+      setQuickPayStatus({
+        type: notification === 'failed' ? 'error' : 'success',
+        message: notification === 'failed'
+          ? `Payment succeeded${txnId ? ` (Txn ID: ${txnId})` : ''}, but Telegram notification failed. Please contact support.`
+          : `Payment successful${txnId ? ` — Txn ID: ${txnId}` : ''}.`,
+      })
+    } else if (result === 'pending') {
+      setQuickPayStatus({ type: 'error', message: 'Payment status is being verified. Please contact support before trying again.' })
+    } else {
+      setQuickPayStatus({ type: 'error', message: 'Payment was not completed. You can try again.' })
+    }
+
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`)
+  }, [])
 
   useEffect(() => {
     const updatePlansPerSlide = () => {
@@ -197,6 +265,76 @@ function App() {
     setSelectedConnectionType('')
     setSelectedPlan('')
     setEnquiryStatus({ type: 'success', message: result.message })
+  }
+
+  const submitQuickPay = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    setQuickPayStatus({ type: 'submitting', message: 'Starting secure Paytm checkout...' })
+
+    try {
+      const response = await fetch('/api/quick-pay-create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.get('name'),
+          mobile: formData.get('mobile'),
+          amount: formData.get('amount'),
+          website: formData.get('website'),
+        }),
+      })
+      const result: unknown = await response.json().catch(() => null)
+      if (
+        !response.ok
+        || !result
+        || typeof result !== 'object'
+        || !('orderId' in result)
+        || typeof result.orderId !== 'string'
+        || !('txnToken' in result)
+        || typeof result.txnToken !== 'string'
+        || !('amount' in result)
+        || typeof result.amount !== 'string'
+        || !('mid' in result)
+        || typeof result.mid !== 'string'
+        || !('checkoutScriptUrl' in result)
+        || typeof result.checkoutScriptUrl !== 'string'
+      ) {
+        const message = result && typeof result === 'object' && 'message' in result && typeof result.message === 'string'
+          ? result.message
+          : 'Could not start payment. Please try again.'
+        setQuickPayStatus({ type: 'error', message })
+        return
+      }
+
+      const payment = result as QuickPayResponse
+      await loadPaytmCheckout(payment.checkoutScriptUrl)
+      if (!window.Paytm?.CheckoutJS) {
+        throw new Error('Paytm checkout is unavailable.')
+      }
+
+      await window.Paytm.CheckoutJS.init({
+        root: '',
+        flow: 'DEFAULT',
+        data: {
+          orderId: payment.orderId,
+          token: payment.txnToken,
+          tokenType: 'TXN_TOKEN',
+          amount: payment.amount,
+        },
+        merchant: { redirect: true },
+        handler: {
+          transactionStatusCallback: () => undefined,
+          notifyMerchant: () => undefined,
+        },
+      })
+      window.Paytm.CheckoutJS.invoke()
+    } catch (error) {
+      setQuickPayStatus({
+        type: 'error',
+        message: error instanceof Error ? error.message : 'Could not open Paytm checkout. Please try again.',
+      })
+    }
   }
 
   const showPinCodeCoverage = (pinCode: string) => {
@@ -269,13 +407,13 @@ function App() {
           <button onClick={() => scrollTo('home')}>Home</button>
           <button onClick={() => scrollTo('services')}>Services</button>
           <button onClick={() => scrollTo('plans')}>Plans</button>
+          <button onClick={() => scrollTo('quick-pay')}>Quick Pay</button>
           <button onClick={() => scrollTo('speed-test')}>Speed Test</button>
           <button onClick={() => scrollTo('coverage')}>Coverage</button>
           <button onClick={() => scrollTo('about')}>About</button>
           <button onClick={() => scrollTo('contact')}>Contact</button>
           <button onClick={() => scrollTo('support')}>Support</button>
           <a className="admin-login" href="https://admin.nirija.com" target="_blank" rel="noopener noreferrer">Admin Login</a>
-          <a className="admin-login nms-login" href="http://103.147.216.50" target="_blank" rel="noopener noreferrer">NMS Login</a>
           <a className="nav-login" href="https://portal.nirija.com/customer_portal" target="_blank" rel="noopener noreferrer">Customer Login</a>
         </nav>
       </header>
@@ -437,6 +575,40 @@ function App() {
               </div>
             </div>
             <p className="plan-note">*Terms and conditions apply. Home prices marked “Price on request” and all corporate plans require a quote. VoIP is included with the 200 Mbps home plan or a 1-year subscription; otherwise, it is available for an extra charge.</p>
+          </div>
+        </section>
+
+        <section className="quick-pay section" id="quick-pay">
+          <div className="container quick-pay-layout">
+            <div className="quick-pay-copy">
+              <span className="kicker">Secure Paytm checkout</span>
+              <h2>Quick Pay</h2>
+              <p>Enter the customer details and amount to pay securely with Paytm. Your payment is confirmed with Paytm before our team is notified.</p>
+              <span className="quick-pay-limit">Amount: ₹1 to ₹1,00,000</span>
+            </div>
+            <form className="quick-pay-form" onSubmit={submitQuickPay}>
+              <input className="connection-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+              <label>
+                Customer name
+                <input name="name" autoComplete="name" maxLength={100} required />
+              </label>
+              <label>
+                Customer mobile number
+                <input name="mobile" type="tel" autoComplete="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" minLength={10} maxLength={10} required />
+              </label>
+              <label>
+                Amount (INR)
+                <input name="amount" type="number" inputMode="decimal" min="1" max="100000" step="0.01" placeholder="e.g. 599" required />
+              </label>
+              <button className="primary" type="submit" disabled={quickPayStatus?.type === 'submitting'}>
+                {quickPayStatus?.type === 'submitting' ? 'Please wait...' : 'Pay securely with Paytm'} <Icon name="arrow" />
+              </button>
+              {quickPayStatus && (
+                <p className={`connection-feedback ${quickPayStatus.type}`} role={quickPayStatus.type === 'error' ? 'alert' : 'status'}>
+                  {quickPayStatus.message}
+                </p>
+              )}
+            </form>
           </div>
         </section>
 
